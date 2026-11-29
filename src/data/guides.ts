@@ -199,7 +199,7 @@ export const guides: Guide[] = [
         blocks: [
           {
             type: "p",
-            text: "En clubes y negocios con filas, el siguiente paso es que el cliente pague sin pasar por la caja. Un kiosco de autopago identifica a la persona, le muestra el monto exacto en bolívares a la tasa del día, recibe el pago móvil o BioPago y entrega el pase con QR solo cuando el banco confirma. La misma verificación, sin cajero de por medio.",
+            text: "En clubes y negocios con filas, el siguiente paso es que el cliente pague sin pasar por la caja. Un kiosco de autopago identifica a la persona, le muestra el monto exacto en bolívares a la tasa del día, recibe el pago móvil y entrega el pase con QR solo cuando el banco confirma. La misma verificación, sin cajero de por medio.",
           },
         ],
       },

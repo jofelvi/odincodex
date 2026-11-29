@@ -26,7 +26,7 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 const ORGANIZATION_REF: JsonLdObject = { "@id": ORGANIZATION_ID };
 
 const ORGANIZATION_DESCRIPTION =
-  "Estudio de software que adapta sus propios sistemas de gestión a la marca y la operación de cada negocio: punto de venta para restaurantes, gestión de clubes privados, verificación de pago móvil, autopago con BioPago, recursos humanos y facturación. Y software a medida cuando ningún sistema encaja.";
+  "Estudio de software que adapta sus propios sistemas de gestión a la marca y la operación de cada negocio: punto de venta para restaurantes, gestión de clubes privados, verificación de pago móvil, autopago con pago móvil, recursos humanos y facturación. Y software a medida cuando ningún sistema encaja.";
 
 const AREA_SERVED: JsonLdValue[] = [
   { "@type": "Country", name: "Venezuela" },

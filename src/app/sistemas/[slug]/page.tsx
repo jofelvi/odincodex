@@ -48,9 +48,9 @@ const SEO: Partial<Record<SystemEntry["id"], { title: string; description: strin
       "Confirma cada pago móvil contra el banco, con monto exacto y alerta de referencias repetidas, sin que nadie tenga que entrar al banco. Para restaurantes, comercios y clubes en Venezuela.",
   },
   thor: {
-    title: "Autopago con pago móvil y BioPago — Thor",
+    title: "Autopago con pago móvil — Thor",
     description:
-      "Kiosco de autopago configurable: el cliente se identifica, paga con pago móvil o BioPago y recibe su pase con QR al instante. Para clubes y negocios de atención al público.",
+      "Kiosco de autopago configurable: el cliente se identifica, paga con pago móvil y recibe su pase con QR al instante. Para clubes y negocios de atención al público.",
   },
   asgard: {
     title: "Sistema de nómina y RRHH para Venezuela (LOTTT) — Asgard",

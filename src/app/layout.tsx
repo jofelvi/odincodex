@@ -14,7 +14,7 @@ const defaultTitle = "OdinCodex — Sistemas POS, facturación y gestión en Ven
 
 // <=160 chars so search engines show it whole.
 const description =
-  "Sistemas de gestión con tu marca para restaurantes, clubes privados y empresas: punto de venta, pago móvil, autopago con BioPago, RRHH y facturación.";
+  "Sistemas de gestión con tu marca para restaurantes, clubes privados y empresas: punto de venta, pago móvil, autopago con pago móvil, RRHH y facturación.";
 
 // Search-console ownership tokens come from the environment, never the repo.
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
@@ -34,7 +34,6 @@ export const metadata: Metadata = {
     "punto de venta para restaurantes",
     "software para clubes privados",
     "verificación de pago móvil",
-    "BioPago",
     "software de recursos humanos",
     "facturación",
     "marca blanca",

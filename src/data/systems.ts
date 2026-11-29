@@ -4,7 +4,7 @@ import type { SystemEntry } from "@/types";
  * The OdinCodex systems, in display order. Every capability below traces to
  * the research of the source repositories and the owner's project notes, and
  * only lists what runs in production; nothing here is aspirational.
- * Thor's BioPago support is stated by the owner.
+ * Thor: BioPago is announced as coming soon (U15, 2026-11-17); the kiosk takes mobile payment.
  */
 export const systems: SystemEntry[] = [
   {
@@ -804,7 +804,7 @@ export const systems: SystemEntry[] = [
         summary:
           "Kiosco de autoservicio donde la persona se identifica, elige, paga y recibe su pase con QR sin pasar por la caja.",
         highlights: [
-          "Autopago con pago móvil y BioPago",
+          "Autopago con pago móvil (BioPago, próximamente)",
           "Pase con QR al instante",
           "Equipo bloqueado con PIN de supervisor",
         ],
@@ -839,8 +839,8 @@ export const systems: SystemEntry[] = [
           {
             title: "Cobro",
             points: [
-              "Pago móvil confirmado automáticamente contra el banco",
-              "Pago con BioPago",
+              "Pago móvil verificado contra el banco cuando el banco lo permite; si no, lo confirma el personal desde el panel",
+              "BioPago: próximamente",
               "Tocar dos veces no cobra dos veces",
               "Cada equipo admite como máximo cinco pagos esperando al banco",
             ],
@@ -865,7 +865,7 @@ export const systems: SystemEntry[] = [
         platforms: ["Pantalla táctil en modo kiosco", "Cualquier equipo con navegador"],
         integrations: [
           "Pago móvil verificado contra el banco",
-          "BioPago",
+          "BioPago (próximamente)",
           "Tasa oficial BCV",
           "Pases y facturas por SMS",
         ],
@@ -875,7 +875,7 @@ export const systems: SystemEntry[] = [
         summary:
           "Self-service kiosk where people identify themselves, choose, pay and get a QR pass without going through the register.",
         highlights: [
-          "Self-checkout with mobile payment and BioPago",
+          "Self-checkout with mobile payment (BioPago coming soon)",
           "Instant QR pass",
           "Device locked behind a supervisor PIN",
         ],
@@ -910,8 +910,8 @@ export const systems: SystemEntry[] = [
           {
             title: "Payment",
             points: [
-              "Mobile payment confirmed automatically against the bank",
-              "Payment with BioPago",
+              "Mobile payment verified against the bank when the bank allows it; otherwise staff confirm it from the panel",
+              "BioPago: coming soon",
               "A double tap never charges twice",
               "Each device allows at most five payments awaiting the bank",
             ],
@@ -936,7 +936,7 @@ export const systems: SystemEntry[] = [
         platforms: ["Touch screen in kiosk mode", "Any device with a browser"],
         integrations: [
           "Mobile payments verified against the bank",
-          "BioPago",
+          "BioPago (coming soon)",
           "Official BCV rate",
           "Passes and invoices by SMS",
         ],

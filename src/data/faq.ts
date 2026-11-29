@@ -169,7 +169,7 @@ export const faqs: Partial<Record<SystemId, Record<Locale, FaqItem[]>>> = {
     es: [
       {
         q: "¿Qué métodos de pago acepta el kiosco Thor?",
-        a: "Pago móvil, confirmado automáticamente contra el banco, y BioPago. Los precios están en dólares con el IVA desglosado y el monto en bolívares se calcula exacto a la tasa BCV del día.",
+        a: "Pago móvil, verificado contra el banco cuando el banco lo permite (si no, lo confirma el personal desde el panel). BioPago llegará próximamente. Los precios están en dólares con el IVA desglosado y el monto en bolívares se calcula exacto a la tasa BCV del día.",
       },
       {
         q: "¿Qué recibe el cliente después de pagar?",
@@ -191,7 +191,7 @@ export const faqs: Partial<Record<SystemId, Record<Locale, FaqItem[]>>> = {
     en: [
       {
         q: "Which payment methods does the Thor kiosk accept?",
-        a: "Mobile payment, confirmed automatically against the bank, and BioPago. Prices are in dollars with VAT itemized, and the bolívar amount is calculated exactly at the day's BCV rate.",
+        a: "Mobile payment, verified against the bank when the bank allows it (otherwise staff confirm it from the panel). BioPago is coming soon. Prices are in dollars with VAT itemized, and the bolívar amount is calculated exactly at the day's BCV rate.",
       },
       {
         q: "What does the customer get after paying?",
