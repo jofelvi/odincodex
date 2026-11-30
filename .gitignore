@@ -41,3 +41,6 @@ next-env.d.ts
 
 # impeccable review captures (regenerated per review)
 /.impeccable/review/
+
+# presentation videos (MP4 + posters): uploaded straight to the server, not kept in git (see src/data/videos.ts)
+/public/videos/

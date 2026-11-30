@@ -14,7 +14,7 @@ const COPY: Bilingual<{
   systemsTitle: string;
   studioTitle: string;
   links: { id: string; label: string }[];
-  guides: string;
+  pages: { href: string; label: string }[];
   rights: string;
 }> = {
   es: {
@@ -28,7 +28,10 @@ const COPY: Bilingual<{
       { id: SECTION_IDS.services, label: "Software a medida" },
       { id: SECTION_IDS.contact, label: "Solicitar demo" },
     ],
-    guides: "Guías",
+    pages: [
+      { href: "/guias", label: "Guías" },
+      { href: "/videos", label: "Videos" },
+    ],
     rights: "Todos los derechos reservados.",
   },
   en: {
@@ -42,7 +45,10 @@ const COPY: Bilingual<{
       { id: SECTION_IDS.services, label: "Custom software" },
       { id: SECTION_IDS.contact, label: "Request a demo" },
     ],
-    guides: "Guides (Spanish)",
+    pages: [
+      { href: "/guias", label: "Guides (Spanish)" },
+      { href: "/videos", label: "Videos (Spanish)" },
+    ],
     rights: "All rights reserved.",
   },
 };
@@ -114,11 +120,13 @@ export default function Footer() {
                 </a>
               </li>
             ))}
-            <li>
-              <Link href="/guias" className={link}>
-                {c.guides}
-              </Link>
-            </li>
+            {c.pages.map((page) => (
+              <li key={page.href}>
+                <Link href={page.href} className={link}>
+                  {page.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

@@ -252,3 +252,28 @@ export function guidesItemListLd(items: { slug: string; title: string }[]): Json
     })),
   };
 }
+
+/** Public URL of the videos page. */
+export const VIDEOS_URL = `${SITE_URL}/videos`;
+
+/** One presentation video, as a VideoObject. Uses the full landscape cut as the canonical file. */
+export function videoLd(video: {
+  title: string;
+  summary: string;
+  src: string;
+  poster: string;
+  duration: string;
+  published: string;
+}): JsonLdNode {
+  return {
+    "@type": "VideoObject",
+    name: video.title,
+    description: video.summary,
+    contentUrl: `${SITE_URL}${video.src}`,
+    thumbnailUrl: `${SITE_URL}${video.poster}`,
+    uploadDate: video.published,
+    duration: video.duration,
+    inLanguage: "es",
+    publisher: ORGANIZATION_REF,
+  };
+}

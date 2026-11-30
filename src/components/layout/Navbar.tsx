@@ -9,10 +9,11 @@ import { scrollToSection } from "@/lib/scroll";
 import { useI18n } from "@/i18n";
 import type { Locale } from "@/i18n";
 import { useCopy, type Bilingual } from "@/i18n/useCopy";
+import SegmentedControl, { type SegmentedOption } from "@/components/ui/SegmentedControl";
 
 const COPY: Bilingual<{
   links: { id: string; label: string }[];
-  guides: string;
+  pages: { href: string; label: string }[];
   cta: string;
   home: string;
   primary: string;
@@ -29,7 +30,10 @@ const COPY: Bilingual<{
       { id: SECTION_IDS.stack, label: "Stack" },
       { id: SECTION_IDS.services, label: "A medida" },
     ],
-    guides: "Guías",
+    pages: [
+      { href: "/guias", label: "Guías" },
+      { href: "/videos", label: "Videos" },
+    ],
     cta: "Solicitar demo",
     home: "OdinCodex, inicio",
     primary: "Principal",
@@ -46,7 +50,10 @@ const COPY: Bilingual<{
       { id: SECTION_IDS.stack, label: "Stack" },
       { id: SECTION_IDS.services, label: "Custom" },
     ],
-    guides: "Guides",
+    pages: [
+      { href: "/guias", label: "Guides" },
+      { href: "/videos", label: "Videos" },
+    ],
     cta: "Request a demo",
     home: "OdinCodex, home",
     primary: "Primary",
@@ -57,34 +64,14 @@ const COPY: Bilingual<{
   },
 };
 
-const LOCALES: { value: Locale; label: string }[] = [
-  { value: "es", label: "ES" },
-  { value: "en", label: "EN" },
+const LOCALES: SegmentedOption<Locale>[] = [
+  { value: "es", label: "ES", lang: "es" },
+  { value: "en", label: "EN", lang: "en" },
 ];
 
 function LanguageSwitch({ label }: { label: string }) {
   const { locale, setLocale } = useI18n();
-  return (
-    <div role="group" aria-label={label} className="flex items-center rounded-lg border border-line p-0.5 text-sm">
-      {LOCALES.map(({ value, label: text }) => {
-        const active = locale === value;
-        return (
-          <button
-            key={value}
-            type="button"
-            lang={value}
-            aria-pressed={active}
-            onClick={() => setLocale(value)}
-            className={`min-h-11 min-w-11 rounded-md px-2 font-semibold transition-colors duration-150 ease-[ease] ${
-              active ? "bg-surface-raised text-parchment" : "text-mist hover:text-parchment"
-            }`}
-          >
-            {text}
-          </button>
-        );
-      })}
-    </div>
-  );
+  return <SegmentedControl label={label} options={LOCALES} value={locale} onChange={setLocale} />;
 }
 
 const SPY_IDS: string[] = Object.values(SECTION_IDS);
@@ -134,7 +121,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const onHome = pathname === "/";
   const onSystemPage = pathname.startsWith("/sistemas/");
-  const onGuides = pathname === "/guias" || pathname.startsWith("/guias/");
+  const onPage = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -246,13 +233,16 @@ export default function Navbar() {
                 {link.label}
               </a>
             ))}
-            <Link
-              href="/guias"
-              aria-current={onGuides ? "page" : undefined}
-              className={`${CURRENT_MARK} inline-flex min-h-11 items-center text-[0.9375rem] text-mist transition-colors duration-150 ease-[ease] after:bottom-2 hover:text-parchment aria-[current=page]:text-parchment aria-[current=page]:after:opacity-100`}
-            >
-              {c.guides}
-            </Link>
+            {c.pages.map((page) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                aria-current={onPage(page.href) ? "page" : undefined}
+                className={`${CURRENT_MARK} inline-flex min-h-11 items-center text-[0.9375rem] text-mist transition-colors duration-150 ease-[ease] after:bottom-2 hover:text-parchment aria-[current=page]:text-parchment aria-[current=page]:after:opacity-100`}
+              >
+                {page.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
@@ -313,16 +303,19 @@ export default function Navbar() {
                 </span>
               </a>
             ))}
-            <Link
-              href="/guias"
-              onClick={() => setIsMenuOpen(false)}
-              aria-current={onGuides ? "page" : undefined}
-              className="group flex min-h-12 items-center border-b border-line text-lg text-parchment"
-            >
-              <span className={`${CURRENT_MARK} after:-bottom-1 group-aria-[current=page]:after:opacity-100`}>
-                {c.guides}
-              </span>
-            </Link>
+            {c.pages.map((page) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                onClick={() => setIsMenuOpen(false)}
+                aria-current={onPage(page.href) ? "page" : undefined}
+                className="group flex min-h-12 items-center border-b border-line text-lg text-parchment"
+              >
+                <span className={`${CURRENT_MARK} after:-bottom-1 group-aria-[current=page]:after:opacity-100`}>
+                  {page.label}
+                </span>
+              </Link>
+            ))}
             <div className="mt-4 flex items-center justify-between gap-4 pb-2">
               <LanguageSwitch label={c.language} />
               <a
