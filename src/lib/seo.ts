@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n";
 import type { FaqItem, SystemEntry } from "@/types";
 import { systems } from "@/data/systems";
+import { PLAN_CYCLES, isPlanSystem, isValidPrice, plans } from "@/data/plans";
 import { SECTION_IDS, SITE_CONFIG } from "@/lib/constants";
 
 /**
@@ -139,16 +140,47 @@ export function softwareApplicationLd(
     inLanguage: locale,
     provider: ORGANIZATION_REF,
     publisher: ORGANIZATION_REF,
-    // No offers, price or aggregateRating: the owner has not published them.
-    // Google only shows software rich results with offers or a rating, so this
-    // node helps entity understanding but will not earn a rich result as is.
+    // No aggregateRating: there are no published reviews. Offers appear only for
+    // plans with a real price in src/data/plans.ts (see planOffers).
   };
+  const offers = planOffers(system, url);
+  if (offers.length > 0) node.offers = offers;
   const os = operatingSystems(copy.platforms);
   if (os.length > 0) node.operatingSystem = os.join(", ");
   if (copy.modules.length > 0) {
     node.featureList = copy.modules.map((module) => module.title);
   }
   return node;
+}
+
+const CYCLE_NAME = { monthly: "Plan mensual", annual: "Plan anual" } as const;
+const CYCLE_UNIT = { monthly: "MON", annual: "ANN" } as const;
+
+/** One Offer per plan that has a published price; none while prices are «Consultar». */
+function planOffers(system: SystemEntry, url: string): JsonLdValue[] {
+  if (!isPlanSystem(system.id)) return [];
+  const systemPlans = plans[system.id];
+  return PLAN_CYCLES.flatMap((cycle): JsonLdValue[] => {
+    const price = systemPlans[cycle].priceUsd;
+    if (!isValidPrice(price)) return [];
+    return [
+      {
+        "@type": "Offer",
+        name: `${system.name}, ${CYCLE_NAME[cycle].toLowerCase()}`,
+        url: `${url}#planes`,
+        price: price.toFixed(2),
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
+        seller: ORGANIZATION_REF,
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: price.toFixed(2),
+          priceCurrency: "USD",
+          referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: CYCLE_UNIT[cycle] },
+        },
+      },
+    ];
+  });
 }
 
 export function breadcrumbLd(items: { name: string; url: string }[]): JsonLdNode {
@@ -209,6 +241,7 @@ export function articleLd(guide: {
   title: string;
   description: string;
   published: string;
+  updated?: string;
   sections: { heading: string }[];
 }): JsonLdNode {
   const url = guideUrl(guide.slug);
@@ -220,7 +253,7 @@ export function articleLd(guide: {
     url,
     mainEntityOfPage: url,
     datePublished: guide.published,
-    dateModified: guide.published,
+    dateModified: guide.updated ?? guide.published,
     inLanguage: "es",
     image: `${SITE_URL}/opengraph-image`,
     // Named inline: the full organization node lives on the home page, not on this one.
@@ -250,5 +283,30 @@ export function guidesItemListLd(items: { slug: string; title: string }[]): Json
       name: item.title,
       url: guideUrl(item.slug),
     })),
+  };
+}
+
+/** Public URL of the videos page. */
+export const VIDEOS_URL = `${SITE_URL}/videos`;
+
+/** One presentation video, as a VideoObject. Uses the full landscape cut as the canonical file. */
+export function videoLd(video: {
+  title: string;
+  summary: string;
+  src: string;
+  poster: string;
+  duration: string;
+  published: string;
+}): JsonLdNode {
+  return {
+    "@type": "VideoObject",
+    name: video.title,
+    description: video.summary,
+    contentUrl: `${SITE_URL}${video.src}`,
+    thumbnailUrl: `${SITE_URL}${video.poster}`,
+    uploadDate: video.published,
+    duration: video.duration,
+    inLanguage: "es",
+    publisher: ORGANIZATION_REF,
   };
 }

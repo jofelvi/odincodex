@@ -14,7 +14,10 @@ import {
 } from "@/lib/contact";
 import Button from "@/components/ui/Button";
 import { useCopy } from "@/i18n/useCopy";
-import { PREFILL_EVENT, type PrefillDetail } from "@/lib/prefill";
+import { PREFILL_EVENT, type PrefillDetail, type PrefillPlan } from "@/lib/prefill";
+import { CHECKOUT_QUERY, isCheckoutFallback } from "@/lib/checkout";
+import { isPlanCycle } from "@/data/plans";
+import { systems } from "@/data/systems";
 import { CONTACT_COPY, type RequiredField } from "./copy";
 
 type FailureReason = "send_failed" | "not_configured" | "rate_limited" | "network";
@@ -49,9 +52,20 @@ const isRequiredField = (field: ContactField): field is RequiredField =>
 
 const HEADING_ID = "contact-title";
 
-export default function Contact() {
+const systemName = (type: ProjectType | ""): string =>
+  systems.find((s) => s.id === type)?.name ?? "";
+
+/**
+ * @param system Preselects the system (a system page passes its own); the visitor can still change it.
+ * @param title Replaces the generic heading (a system page names its system).
+ */
+export default function Contact({ system, title }: { system?: SystemType; title?: string } = {}) {
   const c = useCopy(CONTACT_COPY);
-  const [form, setForm] = useState<ContactPayload>(EMPTY);
+  const [form, setForm] = useState<ContactPayload>(() => (system ? { ...EMPTY, projectType: system } : EMPTY));
+  /** A plan from a system page that has to go through this form (no price yet, or no payment page). */
+  const [plan, setPlan] = useState<PrefillPlan | null>(null);
+  /** The message this form wrote itself for the plan; replaced on a language switch, never the visitor's text. */
+  const autoMessage = useRef<string | null>(null);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const formRef = useRef<HTMLFormElement>(null);
@@ -66,20 +80,42 @@ export default function Contact() {
   // Another section (a system's "request a demo", the hero field) hands over the
   // system and a starting message. The caller does the scrolling.
   // System pages link to "/?demo=<id>#contacto": preselect that system once on load.
+  // /api/contratar sends the visitor back here with ?plan=<cycle>&contratar=<reason>.
   useEffect(() => {
-    const demo = new URLSearchParams(window.location.search).get("demo");
-    const system = PROJECT_TYPES.find((type) => type === demo);
-    if (!system) return;
-    setForm((prev) => ({ ...prev, projectType: prev.projectType || system }));
+    const params = new URLSearchParams(window.location.search);
+    const demo = params.get("demo");
+    const wanted = PROJECT_TYPES.find((type) => type === demo);
+    if (wanted) setForm((prev) => ({ ...prev, projectType: prev.projectType || wanted }));
+    const cycle = params.get(CHECKOUT_QUERY.plan);
+    const reason = params.get(CHECKOUT_QUERY.status);
+    if (cycle && isPlanCycle(cycle) && isCheckoutFallback(reason)) {
+      setPlan({ cycle, reason });
+      prefillFocusRef.current = true;
+    }
   }, []);
+
+  // Write the plan's starting message, in the language on screen, unless the visitor typed one.
+  useEffect(() => {
+    if (!plan) return;
+    const name = systemName(form.projectType);
+    if (!name) return;
+    const text = c.planMessage(name, plan.cycle, plan.reason);
+    setForm((prev) => {
+      if (prev.message.trim() && prev.message !== autoMessage.current) return prev;
+      autoMessage.current = text;
+      return prev.message === text ? prev : { ...prev, message: text };
+    });
+  }, [plan, form.projectType, c]);
 
   useEffect(() => {
     const onPrefill = (e: Event) => {
       const detail = (e as CustomEvent<PrefillDetail>).detail;
+      setPlan(detail.plan ?? null);
+      if (detail.plan) autoMessage.current = null;
       setForm((prev) => ({
         ...prev,
         projectType: detail.system ?? prev.projectType,
-        message: prev.message.trim() ? prev.message : detail.message,
+        message: prev.message.trim() && prev.message !== autoMessage.current ? prev.message : detail.message,
       }));
       setErrors((prev) => {
         const next = { ...prev };
@@ -171,7 +207,9 @@ export default function Contact() {
       const data = (await res.json()) as ContactResponse;
       if (data.ok) {
         setStatus({ kind: "sent" });
-        setForm(EMPTY);
+        setPlan(null);
+        autoMessage.current = null;
+        setForm(system ? { ...EMPTY, projectType: system } : EMPTY);
         return;
       }
       if (data.error === "validation") {
@@ -243,9 +281,9 @@ export default function Contact() {
               id={HEADING_ID}
               className="text-[clamp(2rem,4.2vw,2.875rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-parchment"
             >
-              {c.title}
+              {title ?? c.title}
             </h2>
-            <p className="mt-5 text-[1.1875rem] leading-[1.55] text-parchment">{c.lede}</p>
+            <p className="mt-5 text-[1.1875rem] leading-[1.55] text-parchment">{system ? c.ledeSystem : c.lede}</p>
             <p className="mt-4 text-[1.0625rem] leading-[1.6] text-mist">{c.next}</p>
 
             <div className="mt-10 border-t border-line pt-6">
@@ -281,6 +319,14 @@ export default function Contact() {
               aria-labelledby={HEADING_ID}
               className="grid gap-x-5 gap-y-6 sm:grid-cols-2"
             >
+              {plan && systemName(form.projectType) && (
+                <p
+                  role="status"
+                  className="swap-in rounded-lg border border-line-strong bg-surface px-4 py-3.5 text-[1.0625rem] leading-[1.55] text-parchment sm:col-span-2"
+                >
+                  {c.planNotice[plan.reason](systemName(form.projectType), plan.cycle)}
+                </p>
+              )}
               <div>
                 {label("name", c.labels.name)}
                 <input

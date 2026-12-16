@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-09T13:06:07.697Z",
+  "generatedAt": "2026-12-15T03:52:06.000Z",
   "title": "Design System: OdinCodex",
   "extensions": {
     "colorMeta": {
@@ -373,9 +373,14 @@
         "purpose": "White-label demo device frame."
       },
       {
+        "name": "play-lift",
+        "value": "0 12px 32px -12px rgb(0 0 0 / 0.7)",
+        "purpose": "The bronze video play button floating over a poster."
+      },
+      {
         "name": "selected-ring",
         "value": "inset 0 0 0 1px var(--color-bronze)",
-        "purpose": "Doubles the bronze border of a selected brand choice."
+        "purpose": "Doubles the bronze border of a selected brand choice; the edge of the sliding fill in the plan-cycle switch."
       },
       {
         "name": "header-glass",
@@ -396,6 +401,16 @@
         "name": "focus-ring",
         "value": "outline 2px solid var(--color-bronze-bright); outline-offset 3px; border-radius 4px",
         "purpose": "Global :focus-visible treatment."
+      },
+      {
+        "name": "poster-veil",
+        "value": "background rgb(10 20 22 / 0.25)",
+        "purpose": "Deep-night veil over a video poster while the play button is up."
+      },
+      {
+        "name": "feather-edges",
+        "value": "mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent); mask-composite: intersect",
+        "purpose": "Alpha mask feathering the brand clips (intro, footer loop) into the page ground; #000 is alpha, not a colour."
       }
     ],
     "motion": [
@@ -422,7 +437,27 @@
       {
         "name": "swap-in",
         "value": "200ms ease-out-strong, from opacity 0 and translateY(4px)",
-        "purpose": "Pointer-initiated panel swaps only (systems explorer, mobile disclosures, form result); never keyboard or deep link."
+        "purpose": "Pointer-initiated panel swaps only (systems explorer, mobile disclosures, form result, contact plan notice); never keyboard or deep link."
+      },
+      {
+        "name": "value-in",
+        "value": "220ms ease-out-strong, from opacity 0, blur(3px) and translateY(3px)",
+        "purpose": "A value changing in place (plan price on a pointer change of cycle)."
+      },
+      {
+        "name": "segment-slide",
+        "value": "transform 200ms ease-out-strong",
+        "purpose": "Sliding selected fill of the plan-cycle switch."
+      },
+      {
+        "name": "faq-height",
+        "value": "block-size 0 to auto, 240ms ease-out-strong, with interpolate-size: allow-keywords on ::details-content",
+        "purpose": "FAQ disclosures where the browser can interpolate to auto; elsewhere they snap."
+      },
+      {
+        "name": "intro-exit",
+        "value": "280ms ease-out-strong: overlay opacity to 0, clip scale to 0.97; clip at 1.5x, capped at 3.4s",
+        "purpose": "First-visit logo intro leaving; hero rise paused while it is up."
       },
       {
         "name": "menu-open",
@@ -442,11 +477,11 @@
       {
         "name": "chevron",
         "value": "rotate 180deg, 200ms ease-out-strong",
-        "purpose": "Disclosure chevron and hamburger strokes."
+        "purpose": "Disclosure and FAQ chevrons, and hamburger strokes."
       },
       {
         "name": "reduced-motion",
-        "value": "fade-only 200ms ease; no press scale; scroll-behavior auto",
+        "value": "fade-only 200ms ease (160ms for value-in); no press scale; no segmented slide, FAQ height or spinner; intro skipped; footer loop stays a poster; scroll-behavior auto",
         "purpose": "prefers-reduced-motion: opacity only."
       }
     ],
@@ -474,7 +509,9 @@
       "selection": "rgb(192 138 78 / 0.38) background, parchment text",
       "caret": "bronze",
       "icons": "NorseIcon: 32x32 viewBox, stroke 1.5, round caps and joins, currentColor; utility glyphs 16 grid at 1.6 stroke",
-      "fixtures": "Hero rune particle field (HeroCanvas/ParticleField) and the PNG logo mark are brand fixtures, exempt from tokens, never restyled."
+      "fixtures": "Hero rune particle field (HeroCanvas/ParticleField), the PNG logo mark (header), and the brand clips in public/brand-anim (first-visit intro on night, footer loop on night-deep) are brand fixtures, exempt from tokens, never restyled.",
+      "systemPageLayout": "Desktop datasheet: left column 23.5rem (lg) / 25rem (xl) with identity block and plan panel (only the plan panel sticky at top 5.5rem); right column video, highlights, modules, platforms/integrations, payment steps, FAQ. Phones: display contents + order into identity, video, plans, detail.",
+      "knownDrift": "/videos page (merged): «Completo · 3:20» middle-dot labels, a trailing → on the system link, and a 12px strong-hairline video frame instead of the 16px hairline player frame. Not canonized."
     }
   },
   "components": [
@@ -541,17 +578,42 @@
       "description": "Surface panel with a rune-dot live proof line and verdigris-checked highlights in hairline rows.",
       "html": "<article class=\"ds-panel\"><h3 class=\"ds-panel-title\">Valhalla ERP</h3><p class=\"ds-panel-summary\">Caja en dólares y bolívares, inventario que se descuenta por receta.</p><p class=\"ds-proof\"><span class=\"ds-rune\"></span>En producción en Arena Restobar</p><ul class=\"ds-highlights\"><li><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8.5l3 3 7-7\"/></svg>Comandas por estación</li><li><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8.5l3 3 7-7\"/></svg>Impresoras térmicas</li></ul></article>",
       "css": ".ds-panel { padding: 32px; border-radius: 16px; border: 1px solid var(--color-line, #24403f); background: var(--color-surface, #13252a); font-family: var(--font-sans, 'Familjen Grotesk', 'Segoe UI', system-ui, sans-serif); color: var(--color-parchment, #e8e4da); } .ds-panel-title { margin: 0; font-size: 1.875rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; } .ds-panel-summary { margin: 16px 0 0; max-width: 62ch; font-size: 1.125rem; line-height: 1.625; } .ds-proof { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; font-size: 0.9375rem; font-weight: 500; } .ds-rune { width: 6px; height: 6px; border-radius: 9999px; background: var(--color-rune, #2fd3c0); flex-shrink: 0; } .ds-highlights { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--color-line, #24403f); border-bottom: 1px solid var(--color-line, #24403f); } .ds-highlights li { display: flex; gap: 10px; padding: 16px 0; font-size: 0.9375rem; line-height: 1.375; } .ds-highlights li + li { border-top: 1px solid var(--color-line, #24403f); } .ds-highlights svg { flex-shrink: 0; margin-top: 0.2em; color: var(--color-verdigris, #5fa89a); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segment-selected",
+      "description": "Plan-cycle radiogroup: hairline group, raised-iron fill with an inset bronze edge that slides between options.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Ciclo\"><span class=\"ds-seg-fill\" aria-hidden=\"true\"></span><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"true\">Mensual</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">Anual</button></div>",
+      "css": ".ds-seg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 2px; border: 1px solid var(--color-line); border-radius: 8px; background: rgb(14 26 28 / 0.4); font-family: var(--font-sans); } .ds-seg-fill { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: 6px; background: var(--color-surface-raised); box-shadow: inset 0 0 0 1px var(--color-bronze); transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-seg:has(.ds-seg-opt:last-child[aria-checked=\"true\"]) .ds-seg-fill { transform: translateX(100%); } .ds-seg-opt { position: relative; min-height: 44px; min-width: 88px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--color-mist); font: 600 0.9375rem/1.375 var(--font-sans); cursor: pointer; transition: color 150ms ease; } .ds-seg-opt[aria-checked=\"true\"], .ds-seg-opt:hover { color: var(--color-parchment); } .ds-seg-opt:focus-visible { outline: 2px solid var(--color-bronze-bright); outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Plan Panel",
+      "kind": "card",
+      "refersTo": "plan-panel",
+      "description": "System-page plan card: price at figure scale, bolívares note, bronze primary and outlined demo button.",
+      "html": "<section class=\"ds-plan\"><h2 class=\"ds-plan-title\">Planes</h2><p class=\"ds-plan-price\"><span class=\"ds-plan-fig\">25</span><span class=\"ds-plan-unit\">USD al mes</span></p><p class=\"ds-plan-note\">Pagas en bolívares a la tasa BCV del día, por pago móvil o transferencia.</p><div class=\"ds-plan-actions\"><button class=\"ds-plan-primary\">Contratar</button><button class=\"ds-plan-demo\">Solicitar demo</button></div></section>",
+      "css": ".ds-plan { max-width: 25rem; padding: 24px; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-surface); color: var(--color-parchment); font-family: var(--font-sans); } .ds-plan-title { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; } .ds-plan-price { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 0; } .ds-plan-fig { font-size: clamp(2.5rem, 4vw, 3.25rem); line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; } .ds-plan-unit { font-size: 0.9375rem; font-weight: 500; color: var(--color-mist); } .ds-plan-note { margin: 12px 0 0; max-width: 38ch; font-size: 0.9375rem; line-height: 1.375; color: var(--color-mist); } .ds-plan-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; } .ds-plan-primary, .ds-plan-demo { min-height: 48px; border-radius: 8px; font: 600 1rem/1 var(--font-sans); cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, border-color 150ms ease; } .ds-plan-primary { border: 0; background: var(--color-bronze); color: var(--color-night-deep); } .ds-plan-primary:hover { background: var(--color-bronze-bright); } .ds-plan-demo { border: 1px solid var(--color-line-strong); background: transparent; color: var(--color-parchment); } .ds-plan-demo:hover { border-color: var(--color-mist); background: var(--color-surface-raised); } .ds-plan-primary:active, .ds-plan-demo:active { transform: scale(0.97); } .ds-plan-primary:focus-visible, .ds-plan-demo:focus-visible { outline: 2px solid var(--color-bronze-bright); outline-offset: 3px; }"
+    },
+    {
+      "name": "Video Player",
+      "kind": "custom",
+      "refersTo": "video-frame",
+      "description": "16:9 hairline frame on deep night with one bronze play button over the poster, a caption with tabular duration and a quiet swap control.",
+      "html": "<figure class=\"ds-video\"><div class=\"ds-video-frame\"><button class=\"ds-video-play\" aria-label=\"Reproducir\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M7 4.8v14.4a1 1 0 0 0 1.52.85l11.3-7.2a1 1 0 0 0 0-1.7L8.52 3.95A1 1 0 0 0 7 4.8Z\"/></svg></button></div><figcaption class=\"ds-video-cap\"><span>Recorrido corto<span class=\"ds-video-dur\">, 0:58</span></span><button class=\"ds-video-swap\">Ver recorrido completo <span class=\"ds-video-dur2\">4:12</span></button></figcaption></figure>",
+      "css": ".ds-video { margin: 0; font-family: var(--font-sans); } .ds-video-frame { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-night-deep); overflow: hidden; } .ds-video-play { display: grid; place-items: center; width: 72px; height: 72px; padding: 0 0 0 4px; border: 0; border-radius: 9999px; background: var(--color-bronze); color: var(--color-night-deep); box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.7); cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease; } .ds-video-play:hover { background: var(--color-bronze-bright); } .ds-video-play:active { transform: scale(0.97); } .ds-video-play:focus-visible { outline: 2px solid var(--color-bronze-bright); outline-offset: 3px; } .ds-video-cap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; margin-top: 12px; font-size: 0.9375rem; color: var(--color-mist); } .ds-video-dur { color: var(--color-mist-dim); font-variant-numeric: tabular-nums lining-nums; } .ds-video-swap { min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--color-parchment); font: 600 0.9375rem/1 var(--font-sans); cursor: pointer; transition: color 150ms ease; } .ds-video-swap:hover { color: var(--color-bronze-bright); } .ds-video-dur2 { margin-left: 6px; font-weight: 400; color: var(--color-mist); font-variant-numeric: tabular-nums lining-nums; }"
     }
   ],
   "narrative": {
     "northStar": "Casa de sistemas",
-    "overview": "A house that builds and owns its own management systems, presenting them the way a serious product company would: dark, quiet and specific. The ground is night iron, a verdigris-tinted near-black taken from the logo itself; the one warm material is forged bronze, which marks every action. Verdigris confirms, and the cyan of the logo's runes appears only where something is actually live. The page is product-led: every system (Valhalla ERP, Bifrost ERP, Heimdall, Thor, Asgard, Forseti; Sleipnir and Midgard in development) is shown by its own hand-drawn Norse mark, its sector, and its real modules, not by mood imagery.\n\nDensity is calm B2B: generous section rhythm (96 to 128px), wide reading measures capped by `ch`, hairline dividers instead of boxes wherever a list will do, and one family of type doing all the work through weight and tracking. Motion is short and purposeful: one orchestrated rise on the hero, a 200ms settle when a person swaps a panel by pointer, nothing else moving for its own sake.\n\nTwo fixtures are part of the brand and are never restyled: the 3D rune particle field behind the hero (its colours are its own, not the token palette) and the PNG logo mark (`public/images/logo-mark.png`). The previous \"ledger of works\" world (bookcloth, accounting paper, serif display) was rejected by the owner and nothing of it carries over.",
+    "overview": "A house that builds and owns its own management systems, presenting them the way a serious product company would: dark, quiet and specific. The ground is night iron, a verdigris-tinted near-black taken from the logo itself; the one warm material is forged bronze, which marks every action. Verdigris confirms, and the cyan of the logo's runes appears only where something is actually live. The page is product-led: every system (Valhalla ERP, Bifrost ERP, Heimdall, Thor, Asgard, Forseti; Sleipnir and Midgard in development) is shown by its own hand-drawn Norse mark, its sector, and its real modules, not by mood imagery.\n\nDensity is calm B2B: generous section rhythm (96 to 128px), wide reading measures capped by `ch`, hairline dividers instead of boxes wherever a list will do, and one family of type doing all the work through weight and tracking. Motion is short and purposeful: one orchestrated rise on the hero, a 200ms settle when a person swaps a panel by pointer, a 220ms re-entry when a value changes in place, nothing else moving for its own sake. Moving image is the product speaking: each system page leads with its own presentation video, and the home carries a presentation film band when that file exists.\n\nFour fixtures are part of the brand and are never restyled: the 3D rune particle field behind the hero (its colours are its own, not the token palette), the PNG logo mark (`public/images/logo-mark.png`, in the header), and two clips of the logo assembling (`public/brand-anim/`): the first-visit intro and the footer loop. The clips carry their ground baked in, so they always sit on exactly the colour they were rendered on. The previous \"ledger of works\" world (bookcloth, accounting paper, serif display) was rejected by the owner and nothing of it carries over.",
     "keyCharacteristics": [
       "Night iron ground with tonal surfaces one step lighter; depth by tone and hairline, not shadow.",
       "Forged bronze is the single action colour; verdigris confirms; rune cyan means live.",
       "One sans family (Familjen Grotesk), semibold headings with negative tracking, sentence case everywhere.",
       "Hand-drawn Norse SVG marks on a 32 grid at 1.5 stroke, one per system.",
-      "Restrained motion on a strong ease-out curve; reduced motion falls back to opacity only."
+      "Restrained motion on a strong ease-out curve; reduced motion falls back to opacity only.",
+      "A system is shown by its own video in a quiet 16:9 frame with a single bronze play button."
     ],
     "rules": [
       {
@@ -595,22 +657,23 @@
       "Do reserve rune cyan (#2fd3c0) for small live-status dots only.",
       "Do use verdigris (#5fa89a) for confirmation marks and deliverable rules.",
       "Do draw new system or feature icons in the NorseIcon family: 32 grid, 1.5 stroke, round caps and joins, currentColor.",
-      "Do ease motion with cubic-bezier(0.23, 1, 0.32, 1): press 0.97 over 160ms, hero rise 480ms from 10px with a 60ms stagger, panel swap 200ms from 4px, menu 200ms open and 150ms close; colour changes 150 to 200ms on plain ease.",
-      "Do animate only on pointer-initiated panel swaps; keyboard and deep-link changes switch in place.",
+      "Do ease motion with cubic-bezier(0.23, 1, 0.32, 1): press 0.97 over 160ms, hero rise 480ms from 10px with a 60ms stagger, panel swap 200ms from 4px, value re-entry 220ms (opacity, 3px blur, 3px rise), segmented fill slide 200ms, FAQ height 240ms, menu 200ms open and 150ms close, intro exit 280ms; colour changes 150 to 200ms on plain ease.",
+      "Do animate only on pointer-initiated panel swaps and value changes; keyboard and deep-link changes switch in place.",
+      "Do present a system's video in the 16:9 player with one bronze play button; never autoplay a product video, and show the pending state rather than an empty frame.",
       "Do fall back to opacity only (200ms fade) under prefers-reduced-motion, with no scale on press and no smooth scrolling.",
       "Do use the 2px bright-bronze focus outline at 3px offset with a 4px radius on every focusable element.",
-      "Do keep the rune particle field and the PNG logo mark exactly as they are.",
+      "Do keep the rune particle field, the PNG logo mark and the two logo clips exactly as they are; set each clip on the exact ground it was rendered on (intro on night, footer loop on deep night) with feathered edges.",
       "Do name only real, verifiable work: Arena Restobar is the only client that may be named."
     ],
     "donts": [
       "Don't put an all-caps eyebrow, kicker or letter-spaced label above a heading.",
-      "Don't use gradient text, or gradients as decoration; the hero legibility veil is the only gradient.",
+      "Don't use gradient text, or gradients as decoration; the hero legibility veil is the only visible gradient (the brand clips' edge mask is alpha, not decoration).",
       "Don't use emoji, Unicode symbols or icon-font glyphs as icons; every icon is drawn SVG.",
       "Don't build meta strings joined with middle dots; separate with commas or layout.",
       "Don't append \"→\" or an arrow icon to CTA labels.",
       "Don't invent clients, logos, testimonials or metrics, and never name banks.",
       "Don't use the valknut, sunwheel, Othala or Wolfsangel in any mark.",
-      "Don't restyle, recolour or replace the hero rune field, or redraw the logo as vector.",
+      "Don't restyle, recolour or replace the hero rune field or the logo clips, or redraw the logo as vector.",
       "Don't add shadows to cards at rest or introduce a second accent hue.",
       "Don't bring back the ledger world: no bookcloth, accounting paper or serif display face."
     ]

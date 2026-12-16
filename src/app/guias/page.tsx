@@ -11,9 +11,9 @@ import Footer from "@/components/layout/Footer";
 import { Breadcrumb } from "@/components/sections/Guides/GuideParts";
 import type { SystemId } from "@/types";
 
-const TITLE = "Guías para negocios en Venezuela: pago móvil, SENIAT y nómina";
+const TITLE = "Guías para negocios en Venezuela";
 const DESCRIPTION =
-  "Guías prácticas para dueños y gerentes: verificar pagos móviles, facturación SENIAT, prestaciones sociales, caja en dólares y bolívares e inventario por receta.";
+  "Guías prácticas para negocios en Venezuela: verificar pagos móviles, facturación SENIAT, prestaciones sociales, caja bimoneda e inventario por receta.";
 
 export async function generateMetadata(_: unknown, parent: ResolvingMetadata): Promise<Metadata> {
   const inherited = await parent;

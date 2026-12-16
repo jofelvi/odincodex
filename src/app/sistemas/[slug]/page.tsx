@@ -3,12 +3,17 @@ import { notFound } from "next/navigation";
 import { systems } from "@/data/systems";
 import { faqs } from "@/data/faq";
 import { SITE_CONFIG, SECTION_IDS } from "@/lib/constants";
-import { breadcrumbLd, faqPageLd, softwareApplicationLd } from "@/lib/seo";
+import { breadcrumbLd, faqPageLd, softwareApplicationLd, videoLd } from "@/lib/seo";
+import { systemSeo } from "@/data/seo";
+import { findGuide } from "@/data/guides";
+import { isPlanSystem } from "@/data/plans";
+import { VIDEO_PUBLISHED, isoDuration } from "@/data/videos";
 import JsonLd from "@/components/seo/JsonLd";
 import ClientProviders from "@/components/layout/ClientProviders";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SystemPage from "@/components/sections/SystemPage/SystemPage";
+import { videoSources } from "@/lib/videos";
 import type { SystemEntry } from "@/types";
 
 type Params = { slug: string };
@@ -25,44 +30,6 @@ export function generateStaticParams(): Params[] {
 function findLive(slug: string): SystemEntry | undefined {
   return LIVE.find((s) => s.id === slug);
 }
-
-/**
- * Search titles lead with what people type into Google (the need), then the
- * product name; nobody searches "Valhalla ERP" before knowing it exists.
- * Every claim mirrors src/data/systems.ts.
- */
-const SEO: Partial<Record<SystemEntry["id"], { title: string; description: string }>> = {
-  valhalla: {
-    title: "Sistema POS para restaurantes y bares en Venezuela — Valhalla ERP",
-    description:
-      "Punto de venta para restaurantes, bares y clubes: caja en dólares y bolívares con tasa BCV, comandas por estación, inventario por receta y app para mesoneros. Con tu marca.",
-  },
-  bifrost: {
-    title: "Software para clubes sociales y deportivos — Bifrost ERP",
-    description:
-      "Sistema de gestión para clubes privados en Venezuela: socios y acciones, cuotas y morosidad, facturación SENIAT, control de acceso con QR, reservas y app para socios.",
-  },
-  heimdall: {
-    title: "Verificación automática de pago móvil — Heimdall",
-    description:
-      "Confirma cada pago móvil contra el banco, con monto exacto y alerta de referencias repetidas, sin que nadie tenga que entrar al banco. Para restaurantes, comercios y clubes en Venezuela.",
-  },
-  thor: {
-    title: "Autopago con pago móvil — Thor",
-    description:
-      "Kiosco de autopago configurable: el cliente se identifica, paga con pago móvil y recibe su pase con QR al instante. Para clubes y negocios de atención al público.",
-  },
-  asgard: {
-    title: "Sistema de nómina y RRHH para Venezuela (LOTTT) — Asgard",
-    description:
-      "Recursos humanos para empresas venezolanas: marcaje con selfie y geocerca, nómina con comisiones y propinas, préstamos, vacaciones, prestaciones y liquidaciones según la LOTTT.",
-  },
-  forseti: {
-    title: "Software de facturación SENIAT para empresas y comercios — Forseti",
-    description:
-      "Facturación para Venezuela con número de control correlativo, notas de crédito y débito, IVA e IGTF, libro de ventas y cobro en bolívares y dólares a la tasa del día.",
-  },
-};
 
 /** Cuts at a word boundary so the snippet never ends mid-word. */
 function clampDescription(text: string, max = 160): string {
@@ -81,14 +48,11 @@ export async function generateMetadata(
   const { slug } = await params;
   const system = findLive(slug);
   if (!system) return {};
-  // A page-level openGraph/twitter object replaces the layout's whole object, so the
-  // shared card (src/app/opengraph-image.tsx), site name and locale are carried over.
-  const inherited = await parent;
-  const ogImages = inherited.openGraph?.images ?? [];
-  // The layout's twitter card falls back to the OG image only at the final merge, so reuse it.
-  const twitterImages = inherited.twitter?.images?.length ? inherited.twitter.images : ogImages;
+  // The card image comes from ./opengraph-image.tsx (one per system); file-based
+  // metadata wins over this object, and Twitter falls back to og:image.
+  void parent;
   const copy = system.copy.es;
-  const seo = SEO[system.id];
+  const seo = isPlanSystem(system.id) ? systemSeo[system.id] : undefined;
   const title = seo ? seo.title : `${system.name} — ${copy.sector}`;
   const description = clampDescription(seo ? seo.description : copy.summary);
   const path = `/sistemas/${system.id}`;
@@ -103,13 +67,11 @@ export async function generateMetadata(
       siteName: SITE_CONFIG.name,
       type: "website",
       locale: "es_419",
-      images: ogImages,
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ${SITE_CONFIG.name}`,
       description,
-      images: twitterImages,
     },
   };
 }
@@ -122,6 +84,25 @@ export default async function SystemRoute({ params }: { params: Promise<Params> 
   const url = `${SITE_CONFIG.url}/sistemas/${system.id}`;
   // The page renders in Spanish first, so the FAQ markup uses the Spanish answers.
   const faq = faqs[system.id]?.es ?? [];
+  const video = videoSources(system.id);
+  const seo = isPlanSystem(system.id) ? systemSeo[system.id] : undefined;
+  const pageTitle = seo?.title ?? system.name;
+  const videoNodes = [
+    video.short && { cut: video.short, label: "resumen" },
+    video.long && { cut: video.long, label: "recorrido completo" },
+  ]
+    .filter((v) => Boolean(v))
+    .map((v) => {
+      const { cut, label } = v as { cut: NonNullable<typeof video.short>; label: string };
+      return videoLd({
+        title: `${system.name}: ${label}`,
+        summary: `${pageTitle}. ${system.copy.es.summary}`,
+        src: cut.src,
+        poster: cut.poster ?? "/images/logo-mark.png",
+        duration: isoDuration(cut.seconds),
+        published: VIDEO_PUBLISHED,
+      });
+    });
 
   return (
     <ClientProviders>
@@ -134,11 +115,20 @@ export default async function SystemRoute({ params }: { params: Promise<Params> 
             { name: system.name, url },
           ]),
           ...(faq.length > 0 ? [faqPageLd(url, faq)] : []),
+          ...videoNodes,
         ]}
       />
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
-        <SystemPage id={system.id} />
+        <SystemPage
+          id={system.id}
+          video={video}
+          tagline={seo?.tagline}
+          relatedGuides={(seo?.guides ?? []).flatMap((slug) => {
+            const g = findGuide(slug);
+            return g ? [{ slug: g.slug, title: g.title, summary: g.summary }] : [];
+          })}
+        />
       </main>
       <Footer />
     </ClientProviders>

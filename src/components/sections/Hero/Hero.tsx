@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { SECTION_IDS } from "@/lib/constants";
-import { goToSystem, scrollToSection } from "@/lib/scroll";
+import { scrollToSection } from "@/lib/scroll";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { useCopy } from "@/i18n/useCopy";
 import Button from "@/components/ui/Button";
 import NorseIcon from "@/components/ui/NorseIcon";
 import { systems } from "@/data/systems";
 import { useI18n } from "@/i18n";
-import type { SystemId } from "@/types";
 import { HERO_COPY, HERO_TARGETS } from "./copy";
 
 // The rune particle field is a brand fixture: rendered as-is, never restyled.
@@ -60,13 +60,6 @@ export default function Hero() {
   // The load sequence ships in the server HTML: the first frame already starts
   // from opacity 0, so nothing flashes on hydration (CSS runs without JS too).
   const step = (i: number) => ({ "--i": i }) as CSSProperties;
-
-  // Deep link to the system's own panel in the explorer (#sistemas-<id>):
-  // one history entry; Systems selects/opens it and scrolls on hashchange.
-  const goSystem = (id: SystemId) => (e: MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    goToSystem(id);
-  };
 
   return (
     <section
@@ -123,10 +116,10 @@ export default function Hero() {
               const copy = sys.copy[locale];
               return (
                 <li key={sys.id}>
-                  <a
-                    href={`#${SECTION_IDS.systems}-${sys.id}`}
-                    onClick={goSystem(sys.id)}
-                    className="group flex gap-3.5 rounded-lg px-4 py-3 transition-colors duration-150 ease-[ease] hover:bg-surface"
+                  {/* Each row opens the system's own page: video, plans and contact. */}
+                  <Link
+                    href={`/sistemas/${sys.id}`}
+                    className="press group flex gap-3.5 rounded-lg px-4 py-3 hover:bg-surface"
                   >
                     <NorseIcon
                       id={sys.id}
@@ -143,7 +136,7 @@ export default function Hero() {
                           .join(", ")}
                       </span>
                     </span>
-                  </a>
+                  </Link>
                 </li>
               );
             })}

@@ -1134,7 +1134,7 @@ export const systems: SystemEntry[] = [
         summary:
           "Facturación construida sobre los núcleos de nuestros ERP, con documentos fiscales inmutables, notas de crédito y libro de ventas.",
         highlights: [
-          "Número de control correlativo e inmutable",
+          "Número de control asignado por tu imprenta digital autorizada",
           "IVA e IGTF configurables",
           "Libro de ventas mensual",
         ],
@@ -1142,7 +1142,7 @@ export const systems: SystemEntry[] = [
           {
             title: "Documentos fiscales",
             points: [
-              "Facturas con número de control correlativo, según la normativa de facturación del SENIAT",
+              "El número de control lo asigna la imprenta digital autorizada, como pide la normativa del SENIAT",
               "Sin saltos ni duplicados, aunque facturen varias cajas a la vez",
               "Una factura emitida no se edita ni se borra",
               "Datos del emisor congelados para reimprimirla idéntica, sin volver a emitirla",
@@ -1210,7 +1210,7 @@ export const systems: SystemEntry[] = [
         summary:
           "Invoicing built on the cores of our ERPs, with immutable tax documents, credit notes and a sales ledger.",
         highlights: [
-          "Sequential, immutable control numbers",
+          "Control number assigned by your authorized digital printer",
           "Configurable VAT and IGTF",
           "Monthly sales ledger",
         ],
@@ -1218,7 +1218,7 @@ export const systems: SystemEntry[] = [
           {
             title: "Tax documents",
             points: [
-              "Invoices with sequential control numbers, per SENIAT invoicing rules",
+              "The control number is assigned by the authorized digital printer, as SENIAT rules require",
               "No gaps or duplicates, even with several registers invoicing at once",
               "An issued invoice cannot be edited or deleted",
               "Issuer details frozen for identical reprints, without reissuing",

@@ -256,3 +256,87 @@ h2[tabindex="-1"]:focus {
     transform: none;
   }
 }
+
+/* ── Values that change in place (plan price) ─────────────────────
+   A short settle with a 3px blur bridges the old and new figure, so the swap
+   reads as one value changing rather than two overlapping. */
+@keyframes value-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+.value-in {
+  animation: value-in 220ms var(--ease-out-strong) both;
+}
+
+/* ── FAQ disclosures open and close in height where the browser can
+   interpolate to auto; elsewhere they snap, as native <details> does. */
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 240ms var(--ease-out-strong),
+      content-visibility 240ms allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .value-in {
+    animation: fade-only 160ms ease both;
+  }
+  .faq::details-content {
+    transition: none;
+  }
+}
+
+/* ── First-visit intro (src/components/layout/Intro.tsx) ──────────
+   The overlay is on screen from the first paint, so it has no entrance; the
+   clip is the moment. It leaves in 280ms on the strong ease-out: opacity, with
+   the mark settling 3% smaller. While it is up the hero's rise waits, so the
+   page arrives as the intro goes. */
+.intro[hidden] {
+  display: none;
+}
+.intro {
+  transition: opacity 280ms var(--ease-out-strong);
+}
+.intro.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-video {
+  transition: transform 280ms var(--ease-out-strong);
+}
+.intro.is-leaving .intro-video {
+  transform: scale(0.97);
+}
+html[data-intro="on"] .rise {
+  animation-play-state: paused;
+}
+
+/* Brand clips carry their ground baked in; video encoding shifts it a hair, so
+   their edges are feathered into the page ground instead of showing a box. */
+.feather-edges {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
