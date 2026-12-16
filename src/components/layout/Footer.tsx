@@ -1,7 +1,8 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import Image from "next/image";
+import FooterMark from "./FooterMark";
+import { guideLinks } from "@/data/guide-links";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SITE_CONFIG, SECTION_IDS } from "@/lib/constants";
@@ -13,14 +14,16 @@ const COPY: Bilingual<{
   tagline: string;
   systemsTitle: string;
   studioTitle: string;
+  guidesTitle: string;
   links: { id: string; label: string }[];
-  guides: string;
+  pages: { href: string; label: string }[];
   rights: string;
 }> = {
   es: {
     tagline: "Sistemas de gestión con tu marca, y software a medida cuando hace falta.",
     systemsTitle: "Sistemas",
     studioTitle: "Estudio",
+    guidesTitle: "Guías",
     links: [
       { id: SECTION_IDS.whiteLabel, label: "Marca blanca" },
       { id: SECTION_IDS.studio, label: "Quiénes somos" },
@@ -28,13 +31,17 @@ const COPY: Bilingual<{
       { id: SECTION_IDS.services, label: "Software a medida" },
       { id: SECTION_IDS.contact, label: "Solicitar demo" },
     ],
-    guides: "Guías",
+    pages: [
+      { href: "/guias", label: "Guías" },
+      { href: "/videos", label: "Videos" },
+    ],
     rights: "Todos los derechos reservados.",
   },
   en: {
     tagline: "Management systems under your brand, and custom software when you need it.",
     systemsTitle: "Systems",
     studioTitle: "Studio",
+    guidesTitle: "Guides (Spanish)",
     links: [
       { id: SECTION_IDS.whiteLabel, label: "White label" },
       { id: SECTION_IDS.studio, label: "Who we are" },
@@ -42,7 +49,10 @@ const COPY: Bilingual<{
       { id: SECTION_IDS.services, label: "Custom software" },
       { id: SECTION_IDS.contact, label: "Request a demo" },
     ],
-    guides: "Guides (Spanish)",
+    pages: [
+      { href: "/guias", label: "Guides (Spanish)" },
+      { href: "/videos", label: "Videos (Spanish)" },
+    ],
     rights: "All rights reserved.",
   },
 };
@@ -67,12 +77,11 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-line bg-night-deep">
-      <div className="page grid gap-12 py-16 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="page grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
         <div>
-          <div className="flex items-center gap-3">
-            <Image src="/images/logo-mark.png" alt="" width={44} height={44} className="h-11 w-11" />
-            <p className="text-xl font-semibold tracking-[-0.01em]">{SITE_CONFIG.name}</p>
-          </div>
+          {/* The loop carries the mark and the «ODIN CODEX» wordmark; the name stays as text for readers. */}
+          <FooterMark className="-ml-3 w-[132px]" />
+          <p className="sr-only">{SITE_CONFIG.name}</p>
           <p className="mt-4 max-w-[36ch] text-mist">{c.tagline}</p>
           <a
             href={`mailto:${SITE_CONFIG.email}`}
@@ -114,11 +123,29 @@ export default function Footer() {
                 </a>
               </li>
             ))}
-            <li>
-              <Link href="/guias" className={link}>
-                {c.guides}
-              </Link>
-            </li>
+            {c.pages.map((page) => (
+              <li key={page.href}>
+                <Link href={page.href} className={link}>
+                  {page.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Every guide, linked from every page: the guides need the internal links to get crawled. */}
+        <nav aria-labelledby="footer-guides">
+          <h2 id="footer-guides" className="mb-3 text-sm font-semibold text-parchment">
+            {c.guidesTitle}
+          </h2>
+          <ul>
+            {guideLinks.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/guias/${g.slug}`} lang="es" className={link}>
+                  {g.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

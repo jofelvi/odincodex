@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findGuide, guides, readingMinutes } from "@/data/guides";
 import { SITE_CONFIG, SECTION_IDS } from "@/lib/constants";
-import { articleLd, breadcrumbLd, guideUrl } from "@/lib/seo";
+import { articleLd, breadcrumbLd, faqPageLd, guideUrl } from "@/lib/seo";
+import { systems } from "@/data/systems";
+import { systemSeo } from "@/data/seo";
+import { isPlanSystem } from "@/data/plans";
 import JsonLd from "@/components/seo/JsonLd";
 import ClientProviders from "@/components/layout/ClientProviders";
 import Navbar from "@/components/layout/Navbar";
@@ -41,6 +44,7 @@ export async function generateMetadata(
       siteName: SITE_CONFIG.name,
       type: "article",
       publishedTime: guide.published,
+      modifiedTime: guide.updated ?? guide.published,
       locale: "es_419",
       images: ogImages,
     },
@@ -75,6 +79,7 @@ export default async function GuideRoute({ params }: { params: Promise<Params> }
             { name: "Guías", url: guideUrl() },
             { name: guide.title, url: guideUrl(guide.slug) },
           ]),
+          ...(guide.faq && guide.faq.length > 0 ? [faqPageLd(guideUrl(guide.slug), guide.faq)] : []),
         ]}
       />
       <Navbar />
@@ -99,8 +104,13 @@ export default async function GuideRoute({ params }: { params: Promise<Params> }
               </h1>
               <p className="mt-5 text-[1.1875rem] leading-[1.55] text-mist md:text-xl">{guide.description}</p>
               <p className="figures mt-5 text-[0.9375rem] text-mist">
-                Publicada el <time dateTime={guide.published}>{formatDate(guide.published)}</time>. Lectura de{" "}
-                {minutes} minutos.
+                Publicada el <time dateTime={guide.published}>{formatDate(guide.published)}</time>
+                {guide.updated && guide.updated !== guide.published && (
+                  <>
+                    , actualizada el <time dateTime={guide.updated}>{formatDate(guide.updated)}</time>
+                  </>
+                )}
+                . Lectura de {minutes} minutos.
               </p>
             </header>
 
@@ -148,6 +158,24 @@ export default async function GuideRoute({ params }: { params: Promise<Params> }
                   ))}
                 </div>
 
+                {guide.faq && guide.faq.length > 0 && (
+                  <section aria-labelledby="guide-faq" className="mt-16">
+                    <h2
+                      id="guide-faq"
+                      className="text-[clamp(1.4rem,2.3vw,1.75rem)] leading-[1.2] font-semibold tracking-[-0.018em] text-parchment"
+                    >
+                      Preguntas frecuentes
+                    </h2>
+                    <dl className="mt-5 border-t border-line">
+                      {guide.faq.map((item) => (
+                        <div key={item.q} className="border-b border-line py-5">
+                          <dt className="text-[1.0625rem] leading-snug font-semibold text-parchment">{item.q}</dt>
+                          <dd className="mt-2 text-[1rem] leading-[1.7] text-mist">{item.a}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
                 {guide.legal && (
                   <p className="mt-14 rounded-xl border border-line bg-surface px-5 py-4 text-[0.9375rem] leading-relaxed text-mist">
                     {LEGAL_NOTE}
@@ -176,6 +204,17 @@ export default async function GuideRoute({ params }: { params: Promise<Params> }
                 )}
 
                 <div className="mt-16 border-t border-line pt-12">
+                  <p className="mb-8 max-w-[60ch] text-[1.0625rem] leading-[1.6] text-parchment">
+                    {/* Descriptive anchor back to the main system page (internal linking). */}
+                    Para hacerlo sin trabajo manual, mira{" "}
+                    <Link
+                      href={`/sistemas/${guide.systems[0]}`}
+                      className="font-semibold text-parchment underline decoration-bronze/50 underline-offset-4 hover:decoration-bronze-bright"
+                    >
+                      {primarySystemAnchor(guide.systems[0])}
+                    </Link>
+                    .
+                  </p>
                   <RelatedSystems ids={guide.systems} title="Los sistemas que lo resuelven" />
                   <a
                     href={demoHref}
@@ -222,6 +261,14 @@ export default async function GuideRoute({ params }: { params: Promise<Params> }
       <Footer />
     </ClientProviders>
   );
+}
+
+/** "Valhalla ERP, sistema para restaurantes y bares en Venezuela" */
+function primarySystemAnchor(id: (typeof systems)[number]["id"] | undefined): string {
+  const system = systems.find((s) => s.id === id);
+  if (!system) return "nuestros sistemas";
+  const line = isPlanSystem(system.id) ? systemSeo[system.id].tagline.es : system.copy.es.sector;
+  return `${system.name}, ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
 }
 
 function Contents({ sections, className }: { sections: { id: string; heading: string }[]; className?: string }) {

@@ -1,5 +1,7 @@
 import type { Bilingual } from "@/i18n/useCopy";
 import type { ContactFieldError, ProjectType } from "@/lib/contact";
+import type { PlanCycle } from "@/data/plans";
+import type { CheckoutFallback } from "@/lib/checkout";
 
 /** Fields validateContact can report as "required"; each gets its own message. */
 export type RequiredField = "name" | "email" | "message";
@@ -10,6 +12,8 @@ type FailureReason = "send_failed" | "not_configured" | "rate_limited" | "networ
 export interface ContactCopy {
   title: string;
   lede: string;
+  /** Lede when the system is already chosen (a system page). */
+  ledeSystem: string;
   next: string;
   emailLabel: string;
   labels: {
@@ -39,12 +43,17 @@ export interface ContactCopy {
   };
   /** Each is followed by the email address and a period. */
   failure: Record<FailureReason, string>;
+  /** Shown above the form when a plan from a system page lands here instead of the payment page. */
+  planNotice: Record<CheckoutFallback, (system: string, cycle: PlanCycle) => string>;
+  /** Starting message for that plan. */
+  planMessage: (system: string, cycle: PlanCycle, reason: CheckoutFallback) => string;
 }
 
 export const CONTACT_COPY: Bilingual<ContactCopy> = {
   es: {
     title: "Solicita una demo",
     lede: "Elige el sistema que te interesa y cuéntanos cómo funciona tu negocio hoy.",
+    ledeSystem: "Cuéntanos cómo funciona tu negocio hoy.",
     next: "Te respondemos en menos de 24 horas para acordar la demo. Si lo que necesitas no está en la lista, escríbenos igual: también construimos software a medida.",
     emailLabel: "¿Prefieres el correo?",
     labels: {
@@ -62,7 +71,7 @@ export const CONTACT_COPY: Bilingual<ContactCopy> = {
       valhalla: "Valhalla ERP: restaurantes y bares",
       bifrost: "Bifrost ERP: clubes privados",
       heimdall: "Heimdall: verificación de pago móvil",
-      thor: "Thor: autopago con BioPago",
+      thor: "Thor: autopago con pago móvil",
       asgard: "Asgard: recursos humanos",
       forseti: "Forseti: facturación",
     },
@@ -94,10 +103,21 @@ export const CONTACT_COPY: Bilingual<ContactCopy> = {
         "Recibimos varias solicitudes seguidas desde tu conexión. Espera unos minutos o escríbenos a",
       network: "No hay conexión. Revisa tu red e inténtalo de nuevo, o escríbenos a",
     },
+    planNotice: {
+      price: (system, cycle) =>
+        `El plan ${cycle === "monthly" ? "mensual" : "anual"} de ${system} aún no tiene precio publicado. Envíanos tus datos y te respondemos con el precio y el enlace de pago.`,
+      unavailable: (system, cycle) =>
+        `No pudimos abrir la página de pago en este momento, así que no se ha cobrado nada. Envíanos tus datos y te escribimos con el enlace de pago del plan ${cycle === "monthly" ? "mensual" : "anual"} de ${system}.`,
+    },
+    planMessage: (system, cycle, reason) =>
+      reason === "price"
+        ? `Hola, quiero el precio de ${system}, plan ${cycle === "monthly" ? "mensual" : "anual"}.`
+        : `Hola, quiero contratar ${system}, plan ${cycle === "monthly" ? "mensual" : "anual"}.`,
   },
   en: {
     title: "Request a demo",
     lede: "Choose the system you're interested in and tell us how your business runs today.",
+    ledeSystem: "Tell us how your business runs today.",
     next: "We reply within 24 hours to schedule the demo. If what you need isn't on the list, write to us anyway: we also build custom software.",
     emailLabel: "Prefer email?",
     labels: {
@@ -115,7 +135,7 @@ export const CONTACT_COPY: Bilingual<ContactCopy> = {
       valhalla: "Valhalla ERP: restaurants and bars",
       bifrost: "Bifrost ERP: private clubs",
       heimdall: "Heimdall: mobile payment verification",
-      thor: "Thor: BioPago self-checkout",
+      thor: "Thor: mobile-payment self-checkout",
       asgard: "Asgard: human resources",
       forseti: "Forseti: invoicing",
     },
@@ -147,5 +167,15 @@ export const CONTACT_COPY: Bilingual<ContactCopy> = {
         "We received several requests in a row from your connection. Wait a few minutes or email us at",
       network: "You're offline. Check your connection and try again, or email us at",
     },
+    planNotice: {
+      price: (system, cycle) =>
+        `The ${cycle} plan of ${system} has no published price yet. Send us your details and we will reply with the price and the payment link.`,
+      unavailable: (system, cycle) =>
+        `We couldn't open the payment page right now, so nothing has been charged. Send us your details and we will write to you with the payment link for the ${cycle} plan of ${system}.`,
+    },
+    planMessage: (system, cycle, reason) =>
+      reason === "price"
+        ? `Hi, I'd like the price of ${system}, ${cycle} plan.`
+        : `Hi, I'd like to subscribe to ${system}, ${cycle} plan.`,
   },
 };

@@ -169,7 +169,7 @@ export const faqs: Partial<Record<SystemId, Record<Locale, FaqItem[]>>> = {
     es: [
       {
         q: "¿Qué métodos de pago acepta el kiosco Thor?",
-        a: "Pago móvil, confirmado automáticamente contra el banco, y BioPago. Los precios están en dólares con el IVA desglosado y el monto en bolívares se calcula exacto a la tasa BCV del día.",
+        a: "Pago móvil, verificado contra el banco cuando el banco lo permite (si no, lo confirma el personal desde el panel). BioPago llegará próximamente. Los precios están en dólares con el IVA desglosado y el monto en bolívares se calcula exacto a la tasa BCV del día.",
       },
       {
         q: "¿Qué recibe el cliente después de pagar?",
@@ -191,7 +191,7 @@ export const faqs: Partial<Record<SystemId, Record<Locale, FaqItem[]>>> = {
     en: [
       {
         q: "Which payment methods does the Thor kiosk accept?",
-        a: "Mobile payment, confirmed automatically against the bank, and BioPago. Prices are in dollars with VAT itemized, and the bolívar amount is calculated exactly at the day's BCV rate.",
+        a: "Mobile payment, verified against the bank when the bank allows it (otherwise staff confirm it from the panel). BioPago is coming soon. Prices are in dollars with VAT itemized, and the bolívar amount is calculated exactly at the day's BCV rate.",
       },
       {
         q: "What does the customer get after paying?",
@@ -271,7 +271,7 @@ export const faqs: Partial<Record<SystemId, Record<Locale, FaqItem[]>>> = {
     es: [
       {
         q: "¿Cómo maneja Forseti el número de control que pide el SENIAT?",
-        a: "Cada factura lleva número de control correlativo, como exige la normativa de facturación del SENIAT, sin saltos ni duplicados aunque facturen varias cajas a la vez. Una factura emitida no se edita ni se borra, y se reimprime idéntica sin volver a emitirla.",
+        a: "Forseti no asigna el número de control: lo asigna la imprenta digital autorizada con la que se conecta, como exige la normativa del SENIAT. Forseti evita saltos y duplicados aunque facturen varias cajas a la vez. Una factura emitida no se edita ni se borra, y se reimprime idéntica sin volver a emitirla.",
       },
       {
         q: "¿Cómo se corrige una factura ya emitida?",
@@ -297,7 +297,7 @@ export const faqs: Partial<Record<SystemId, Record<Locale, FaqItem[]>>> = {
     en: [
       {
         q: "How does Forseti handle the control number SENIAT requires?",
-        a: "Each invoice carries a sequential control number, as SENIAT invoicing rules require, with no gaps or duplicates even when several registers invoice at once. An issued invoice cannot be edited or deleted, and it reprints identically without being issued again.",
+        a: "Forseti does not assign the control number: the authorized digital printer it connects to does, as SENIAT rules require. Forseti prevents gaps and duplicates even when several registers invoice at once. An issued invoice cannot be edited or deleted, and it reprints identically without being issued again.",
       },
       {
         q: "How is an issued invoice corrected?",

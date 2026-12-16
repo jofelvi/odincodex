@@ -41,6 +41,10 @@ export interface Guide {
   summary: string;
   /** ISO date. */
   published: string;
+  /** ISO date of the last content revision (sitemap lastmod, Article dateModified). */
+  updated?: string;
+  /** Questions answered in the guide's own text, shown on the page and emitted as FAQPage. */
+  faq?: { q: string; a: string }[];
   /** Systems that solve what the guide describes, most relevant first. */
   systems: SystemId[];
   /** Shows the "not legal or accounting advice" note. */
@@ -51,18 +55,35 @@ export interface Guide {
 }
 
 export const GUIDES_PUBLISHED = "2026-11-09";
+/** SEO pass: titles, descriptions, FAQs and the 2026 invoicing update. */
+export const GUIDES_UPDATED = "2026-12-15";
 
 export const guides: Guide[] = [
   {
     slug: "verificar-pago-movil-automaticamente",
     title: "Cómo verificar pagos móviles automáticamente en tu negocio",
-    seoTitle: "Cómo verificar pagos móviles automáticamente en tu negocio",
+    seoTitle: "Verificar pago móvil automáticamente: guía",
     description:
-      "Por qué un capture no prueba un pago, qué revisar en cada pago móvil y cómo verificar contra el banco de forma automática para no entregar sin cobrar.",
+      "Cómo verificar un pago móvil antes de entregar: por qué el capture no basta, qué revisar y cómo automatizar la consulta al banco. Guía con ejemplo.",
     summary:
       "Qué revisar en cada pago móvil, por qué el comprobante en pantalla no basta y cómo automatizar la verificación contra la banca en línea.",
     published: GUIDES_PUBLISHED,
     systems: ["heimdall", "thor", "valhalla"],
+    updated: GUIDES_UPDATED,
+    faq: [
+      {
+        q: "¿Un capture del pago móvil prueba que el pago entró?",
+        a: "No. Un comprobante es una imagen: puede ser de otra cuenta, de un monto menor o de una referencia ya usada. La única prueba es el movimiento en la banca en línea del negocio.",
+      },
+      {
+        q: "¿Qué hay que revisar en cada pago móvil?",
+        a: "Que exista el movimiento con esa referencia, que el monto en bolívares sea exacto al céntimo, que la fecha corresponda al cobro, que la referencia no se haya usado antes y que el comprobante diga lo mismo que el banco.",
+      },
+      {
+        q: "¿Se puede verificar un pago móvil automáticamente?",
+        a: "Sí, cuando el banco permite la consulta: el sistema consulta la banca en línea, compara el monto exacto y revisa que la referencia no se haya usado. Si el banco no lo permite o no responde, el personal confirma el pago desde el panel.",
+      },
+    ],
     intro: [
       "En Venezuela buena parte de las ventas se cobra por pago móvil. Es rápido para el cliente, pero deja al negocio con una pregunta en cada cobro: ¿el dinero entró de verdad a la cuenta?",
       "Lo habitual es que el cliente muestre el comprobante en su teléfono, el cajero lo mire y entregue. Al cierre, cuando alguien revisa la banca en línea, aparecen las diferencias. Esta guía explica qué revisar en cada pago y cómo hacer que esa revisión ocurra sola, contra el banco, antes de entregar.",
@@ -199,7 +220,7 @@ export const guides: Guide[] = [
         blocks: [
           {
             type: "p",
-            text: "En clubes y negocios con filas, el siguiente paso es que el cliente pague sin pasar por la caja. Un kiosco de autopago identifica a la persona, le muestra el monto exacto en bolívares a la tasa del día, recibe el pago móvil o BioPago y entrega el pase con QR solo cuando el banco confirma. La misma verificación, sin cajero de por medio.",
+            text: "En clubes y negocios con filas, el siguiente paso es que el cliente pague sin pasar por la caja. Un kiosco de autopago identifica a la persona, le muestra el monto exacto en bolívares a la tasa del día, recibe el pago móvil y entrega el pase con QR solo cuando el banco confirma. La misma verificación, sin cajero de por medio.",
           },
         ],
       },
@@ -209,7 +230,7 @@ export const guides: Guide[] = [
         blocks: [
           {
             type: "p",
-            text: "Heimdall confirma cada pago móvil directamente en la banca en línea del negocio: exige el monto exacto al céntimo, alerta las referencias repetidas, lee la foto del comprobante y ofrece una pantalla de verificación para la caja donde aprobar un pago dudoso exige PIN de gerente y un motivo. Thor lleva esa verificación a un kiosco de autopago, y Valhalla ERP la integra en el punto de venta para restaurantes.",
+            text: "Heimdall verifica cada pago móvil en la banca en línea del negocio cuando el banco lo permite; si no, el personal lo confirma desde el panel. Exige el monto exacto al céntimo, alerta las referencias repetidas, lee la foto del comprobante y ofrece una pantalla de verificación para la caja donde aprobar un pago dudoso exige PIN de gerente y un motivo. Thor lleva esa verificación a un kiosco de autopago, y Valhalla ERP la integra en el punto de venta para restaurantes.",
           },
         ],
       },
@@ -219,14 +240,29 @@ export const guides: Guide[] = [
   {
     slug: "facturacion-seniat-normativa-vigente",
     title: "Facturación SENIAT: qué exige la normativa y qué cambió en 2026",
-    seoTitle: "Facturación SENIAT en 2026: qué exige la normativa vigente",
+    seoTitle: "Facturación SENIAT 2026: normativa vigente",
     description:
-      "Las providencias de facturación en Venezuela explicadas: normas generales, medios digitales, imprentas digitales, la derogatoria de 2026 y las máquinas fiscales.",
+      "Facturación SENIAT en 2026: imprenta digital autorizada, fin de las máquinas fiscales obligatorias (Providencia 00093) y qué exigirle a tu sistema.",
     summary:
       "Un mapa de las providencias que rigen la facturación en Venezuela a noviembre de 2026, qué cambió este año y qué revisar en tu sistema.",
     published: GUIDES_PUBLISHED,
     systems: ["forseti", "valhalla", "bifrost"],
+    updated: GUIDES_UPDATED,
     legal: true,
+    faq: [
+      {
+        q: "¿Quién asigna el número de control de una factura digital?",
+        a: "La imprenta digital autorizada por el SENIAT, según la Providencia SNAT/2024/000102. El sistema de facturación del negocio se conecta a ella; no asigna el número de control por su cuenta.",
+      },
+      {
+        q: "¿Siguen siendo obligatorias las máquinas fiscales?",
+        a: "La Providencia SNAT/2026/00093, publicada en la Gaceta Oficial N.º 43.484 del 21 de octubre de 2026, deja la elección del medio al contribuyente: medios digitales o máquinas fiscales autorizadas. Fija 180 días continuos de adaptación, hasta abril de 2027. Confírmalo con tu contador.",
+      },
+      {
+        q: "¿Mi software de facturación tiene que estar homologado?",
+        a: "La Providencia SNAT/2024/000121, que exigía proveedores homologados, fue derogada por la SNAT/2026/00084 del 12 de agosto de 2026. Los requisitos de la factura siguen vigentes.",
+      },
+    ],
     intro: [
       "Entre diciembre de 2024 y octubre de 2026 el SENIAT publicó varias providencias que cambian cómo se emiten las facturas en Venezuela. Algunas siguen vigentes, una fue derogada y otra tiene un plazo de adaptación que todavía corre.",
       "Esta guía resume el panorama a noviembre de 2026 para que sepas qué preguntarle a tu contador y qué exigirle a tu sistema de facturación. Las fechas y números vienen de las Gacetas Oficiales citadas al final, a través de resúmenes de firmas y medios especializados.",
@@ -242,12 +278,12 @@ export const guides: Guide[] = [
               "Providencia SNAT/2011/00071, publicada en la Gaceta Oficial N.º 39.795 del 8 de noviembre de 2011. Son las normas generales de emisión de facturas y otros documentos, y siguen siendo la referencia para lo que las providencias más recientes no regulan.",
               "Providencia SNAT/2024/000102, publicada en la Gaceta Oficial N.º 43.032 del 19 de diciembre de 2024. Regula el uso de medios digitales para emitir facturas, notas de crédito y de débito y otros documentos fiscales, con un número de control asignado por una imprenta digital autorizada.",
               "Providencia SNAT/2024/000121, publicada en la misma gaceta. Regulaba la homologación de los proveedores de sistemas de facturación. Fue derogada por la Providencia SNAT/2026/00084, publicada en la Gaceta Oficial N.º 43.435 del 12 de agosto de 2026.",
-              "Providencia SNAT/2026/00093, publicada el 21 de octubre de 2026. Según los resúmenes publicados, deja de exigir las máquinas fiscales como medio obligatorio, permite emitir por medios digitales o por máquinas fiscales autorizadas y fija un plazo de adaptación de 180 días.",
+              "Providencia SNAT/2026/00093, publicada en la Gaceta Oficial N.º 43.484 del 21 de octubre de 2026. Deja la elección del medio de facturación al contribuyente: medios digitales (los canales gratuitos del SENIAT, las imprentas digitales y otros proveedores autorizados) o máquinas fiscales autorizadas. Fija un plazo de adaptación de 180 días continuos desde su publicación, por lo que se aplica por completo hacia abril de 2027.",
             ],
           },
           {
             type: "note",
-            text: "Las fuentes no coinciden en la fecha exacta en que la Providencia 00093 se aplica por completo. Antes de cambiar tu forma de facturar, confirma el texto en la Gaceta Oficial o con tu contador.",
+            text: "Algunos resúmenes dan otras fechas para la Providencia 00093. Antes de cambiar tu forma de facturar, confirma el texto en la Gaceta Oficial o con tu contador, y si cambias de medio, notifícalo a tu Gerencia Regional como pide la providencia.",
           },
         ],
       },
@@ -343,7 +379,7 @@ export const guides: Guide[] = [
         blocks: [
           {
             type: "p",
-            text: "Forseti emite facturas con número de control correlativo, sin saltos ni duplicados aunque facturen varias cajas, y una factura emitida no se edita ni se borra. Las correcciones se hacen solo con notas de crédito o de débito; la nota de crédito exige PIN de supervisor y nunca suma más que la factura. El IVA y el IGTF son configurables, el IGTF se aplica solo a lo pagado en divisas y el libro de ventas mensual se exporta a Excel, CSV y PDF. En la demo revisamos contigo cómo encaja con el medio de emisión que te corresponda.",
+            text: "Forseti emite las facturas con el número de control que asigna la imprenta digital autorizada, sin saltos ni duplicados aunque facturen varias cajas, y una factura emitida no se edita ni se borra. Las correcciones se hacen solo con notas de crédito o de débito; la nota de crédito exige PIN de supervisor y nunca suma más que la factura. El IVA y el IGTF son configurables, el IGTF se aplica solo a lo pagado en divisas y el libro de ventas mensual se exporta a Excel, CSV y PDF. En la demo revisamos contigo cómo encaja con el medio de emisión que te corresponda.",
           },
         ],
       },
@@ -379,13 +415,28 @@ export const guides: Guide[] = [
   {
     slug: "calculo-prestaciones-sociales-lottt",
     title: "Cómo se calculan las prestaciones sociales según la LOTTT",
-    seoTitle: "Cómo calcular las prestaciones sociales según la LOTTT, con ejemplo",
+    seoTitle: "Cálculo de prestaciones sociales (LOTTT) 2026",
     description:
-      "Garantía trimestral, días adicionales, cálculo retroactivo, intereses y anticipos: cómo se calculan las prestaciones sociales en Venezuela, con un ejemplo.",
+      "Cálculo de prestaciones sociales según el artículo 142 de la LOTTT: garantía trimestral, días adicionales y retroactivo, con un ejemplo paso a paso.",
     summary:
       "El doble cálculo del artículo 142 de la LOTTT explicado paso a paso, con un ejemplo y los errores que más encarecen una liquidación.",
     published: GUIDES_PUBLISHED,
     systems: ["asgard"],
+    updated: GUIDES_UPDATED,
+    faq: [
+      {
+        q: "¿Cómo se calculan las prestaciones sociales en Venezuela?",
+        a: "Con el doble cálculo del artículo 142 de la LOTTT: la garantía depositada cada trimestre, más los días adicionales por antigüedad, contra un cálculo retroactivo de 30 días por año con el último salario. El trabajador recibe el mayor.",
+      },
+      {
+        q: "¿Con qué salario se calcula la garantía trimestral?",
+        a: "Con el salario integral, que suma al salario normal la parte proporcional de las utilidades y del bono vacacional. Usar el salario básico es el error más frecuente.",
+      },
+      {
+        q: "¿Una fracción de año cuenta en el retroactivo?",
+        a: "Sí: el literal c cuenta como año completo la fracción superior a seis meses.",
+      },
+    ],
     legal: true,
     intro: [
       "Las prestaciones sociales son el ahorro que la empresa acumula para cada trabajador mientras dura la relación laboral. En Venezuela las regula el artículo 142 de la Ley Orgánica del Trabajo, los Trabajadores y las Trabajadoras (LOTTT), publicada en la Gaceta Oficial Extraordinaria N.º 6.076 del 7 de mayo de 2012.",
@@ -543,13 +594,28 @@ export const guides: Guide[] = [
   {
     slug: "caja-dolares-bolivares-tasa-bcv",
     title: "Caja en dólares y bolívares con tasa BCV en restaurantes y bares",
-    seoTitle: "Caja en dólares y bolívares con tasa BCV para restaurantes y bares",
+    seoTitle: "Caja en dólares y bolívares con tasa BCV",
     description:
-      "Cómo llevar una caja bimoneda sin descuadres: una sola tasa BCV, pagos mixtos, IGTF sobre lo cobrado en divisas y cierre de caja por turno, con un ejemplo.",
+      "Caja en dólares y bolívares sin descuadres: una sola tasa BCV, pagos mixtos, IGTF sobre lo cobrado en divisas y cierre por turno. Guía con ejemplo.",
     summary:
       "Una sola tasa para todo el negocio, pagos mixtos bien registrados, el IGTF en su sitio y un cierre por turno que cuadra.",
     published: GUIDES_PUBLISHED,
     systems: ["valhalla", "forseti", "heimdall"],
+    updated: GUIDES_UPDATED,
+    faq: [
+      {
+        q: "¿Qué tasa se usa para cobrar en bolívares?",
+        a: "La tasa oficial que publica el Banco Central de Venezuela, una sola para todo el negocio, cargada a la misma hora y corregible solo por quien tenga permiso.",
+      },
+      {
+        q: "¿Sobre qué se cobra el IGTF?",
+        a: "Si tu negocio es contribuyente especial y agente de percepción, el IGTF del 3 % se cobra solo sobre lo que el cliente paga en divisas, no sobre lo pagado en bolívares.",
+      },
+      {
+        q: "¿Cómo se cierra una caja en dos monedas?",
+        a: "Por turno y por cajero: se cuenta el efectivo por moneda sin ver lo que el sistema espera, se compara con los totales por moneda y método de pago y se justifica cada diferencia.",
+      },
+    ],
     legal: true,
     intro: [
       "En un restaurante venezolano la carta está en dólares, el cliente paga una parte en efectivo en divisas y el resto por pago móvil, y la caja tiene que cuadrar en las dos monedas al final del turno. Cuando no cuadra, casi nunca es por un robo: es por tasas distintas, pagos mal clasificados o vueltos que nadie anotó.",
@@ -679,13 +745,28 @@ export const guides: Guide[] = [
   {
     slug: "inventario-por-receta-restaurantes",
     title: "Inventario por receta en restaurantes y bares",
-    seoTitle: "Inventario por receta (escandallo) en restaurantes y bares",
+    seoTitle: "Inventario por receta en restaurantes: guía",
     description:
-      "Cómo armar recetas estándar, calcular el costo de cada plato y descontar el inventario por receta para encontrar dónde se pierde la mercancía.",
+      "Inventario por receta en restaurantes y bares: cómo armar el escandallo, calcular el costo de cada plato y encontrar dónde se pierde la mercancía.",
     summary:
       "Recetas estándar con su costo, descuento automático del inventario y cómo leer la diferencia entre lo que debió gastarse y lo que se gastó.",
     published: GUIDES_PUBLISHED,
     systems: ["valhalla"],
+    updated: GUIDES_UPDATED,
+    faq: [
+      {
+        q: "¿Qué es una receta estándar o escandallo?",
+        a: "La lista de insumos de un plato o trago con su cantidad exacta y su costo: qué lleva, cuánto lleva y cuánto cuesta.",
+      },
+      {
+        q: "¿Cuándo se descuenta el inventario por receta?",
+        a: "Al entregar lo vendido, no al tomar el pedido, para que un plato anulado no reste insumos del almacén.",
+      },
+      {
+        q: "¿Por qué no cuadra el inventario de un restaurante?",
+        a: "Casi siempre por porciones más grandes que la receta, mermas sin registrar, recetas desactualizadas, compras mal cargadas o mercancía que salió sin venderse.",
+      },
+    ],
     intro: [
       "Casi todos los restaurantes saben cuánto venden. Pocos saben cuánto deberían haber gastado en insumos para vender eso. La diferencia entre las dos cifras es donde se pierde el margen: porciones generosas, mermas que nadie anota, compras más caras y mercancía que sale sin venderse.",
       "El inventario por receta resuelve esa pregunta. Cada plato o trago tiene una receta con sus insumos, y cada venta descuenta esos insumos del almacén. Esta guía explica cómo montarlo paso a paso.",

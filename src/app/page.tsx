@@ -1,5 +1,7 @@
 import Hero from "@/components/sections/Hero/Hero";
 import Systems from "@/components/sections/Systems/Systems";
+import Film from "@/components/sections/Film/Film";
+import { videoSources } from "@/lib/videos";
 import WhiteLabel from "@/components/sections/WhiteLabel/WhiteLabel";
 import Studio from "@/components/sections/Studio/Studio";
 import Stack from "@/components/sections/Stack/Stack";
@@ -17,6 +19,8 @@ import {
 } from "@/lib/seo";
 
 export default function Home() {
+  // The presentation film joins the page only when its file was uploaded before the build.
+  const film = videoSources("odincodex");
   return (
     <ClientProviders>
       <JsonLd
@@ -25,6 +29,7 @@ export default function Home() {
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
+        {film.short && <Film sources={film} />}
         <Systems />
         <WhiteLabel />
         <Studio />

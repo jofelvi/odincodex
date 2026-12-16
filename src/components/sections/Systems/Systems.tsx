@@ -468,15 +468,15 @@ function SystemDetail({
       </div>
 
       <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button variant="secondary" onClick={onDemo}>
-          {c.demo(entry.name)}
-        </Button>
         <Link
           href={`/sistemas/${entry.id}`}
-          className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-mist underline decoration-line-strong underline-offset-4 transition-colors duration-150 ease-[ease] hover:text-parchment hover:decoration-mist"
+          className="press inline-flex min-h-11 items-center justify-center rounded-lg bg-bronze px-5 text-[0.9375rem] font-semibold text-night-deep hover:bg-bronze-bright"
         >
           {c.page(entry.name)}
         </Link>
+        <Button variant="secondary" onClick={onDemo}>
+          {c.demo(entry.name)}
+        </Button>
         {onClose && (
           <Button variant="secondary" onClick={onClose}>
             {c.close(entry.name)}

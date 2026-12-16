@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Familjen_Grotesk } from "next/font/google";
 import { Analytics } from "@/components/layout/Analytics";
+import Intro from "@/components/layout/Intro";
 import { SITE_CONFIG } from "@/lib/constants";
 import "./globals.css";
 
@@ -10,11 +11,11 @@ const familjen = Familjen_Grotesk({
   display: "swap",
 });
 
-const defaultTitle = "OdinCodex — Sistemas POS, facturación y gestión en Venezuela";
+const defaultTitle = "Sistemas de gestión para negocios en Venezuela | OdinCodex";
 
 // <=160 chars so search engines show it whole.
 const description =
-  "Sistemas de gestión con tu marca para restaurantes, clubes privados y empresas: punto de venta, pago móvil, autopago con BioPago, RRHH y facturación.";
+  "Punto de venta, facturación SENIAT, nómina, verificación de pago móvil y gestión de clubes, con tu marca y en producción en Venezuela. Pide una demo.";
 
 // Search-console ownership tokens come from the environment, never the repo.
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
@@ -34,7 +35,6 @@ export const metadata: Metadata = {
     "punto de venta para restaurantes",
     "software para clubes privados",
     "verificación de pago móvil",
-    "BioPago",
     "software de recursos humanos",
     "facturación",
     "marca blanca",
@@ -103,8 +103,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={familjen.variable} data-scroll-behavior="smooth">
+    // suppressHydrationWarning: the intro script may set data-intro on <html> before hydration.
+    <html lang="es" className={familjen.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="min-h-screen w-full">
+        <Intro />
         {children}
         {gaId ? <Analytics gaId={gaId} /> : null}
       </body>
