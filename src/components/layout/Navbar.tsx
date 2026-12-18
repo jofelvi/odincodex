@@ -27,7 +27,7 @@ const COPY: Bilingual<{
       { id: SECTION_IDS.systems, label: "Sistemas" },
       { id: SECTION_IDS.whiteLabel, label: "Marca blanca" },
       { id: SECTION_IDS.studio, label: "Estudio" },
-      { id: SECTION_IDS.stack, label: "Stack" },
+      { id: SECTION_IDS.stack, label: "Tecnología" },
       { id: SECTION_IDS.services, label: "A medida" },
     ],
     pages: [
@@ -47,7 +47,7 @@ const COPY: Bilingual<{
       { id: SECTION_IDS.systems, label: "Systems" },
       { id: SECTION_IDS.whiteLabel, label: "White label" },
       { id: SECTION_IDS.studio, label: "Studio" },
-      { id: SECTION_IDS.stack, label: "Stack" },
+      { id: SECTION_IDS.stack, label: "Technology" },
       { id: SECTION_IDS.services, label: "Custom" },
     ],
     pages: [

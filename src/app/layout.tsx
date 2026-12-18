@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Familjen_Grotesk } from "next/font/google";
+import { Familjen_Grotesk, Noto_Sans_Runic } from "next/font/google";
 import { Analytics } from "@/components/layout/Analytics";
 import Intro from "@/components/layout/Intro";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -8,6 +8,14 @@ import "./globals.css";
 const familjen = Familjen_Grotesk({
   subsets: ["latin"],
   variable: "--font-familjen",
+  display: "swap",
+});
+
+// Only the runic block (a few KB): the hero's letters rise as runes before turning Latin.
+const runic = Noto_Sans_Runic({
+  subsets: ["runic"],
+  weight: "400",
+  variable: "--font-runic",
   display: "swap",
 });
 
@@ -104,7 +112,7 @@ export default function RootLayout({
 }) {
   return (
     // suppressHydrationWarning: the intro script may set data-intro on <html> before hydration.
-    <html lang="es" className={familjen.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="es" className={`${familjen.variable} ${runic.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="min-h-screen w-full">
         <Intro />
         {children}

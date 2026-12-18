@@ -1,0 +1,598 @@
+/* ── Scroll journey (src/components/sections/Journey) ──
+   The section is as tall as its stops; the stage stays pinned while the canvas
+   walks the camera. Copy is real text stacked over it: only the current stop is
+   visible, and its title arrives as runes (same letters as the hero's). */
+.journey {
+  position: relative;
+  height: calc(var(--journey-length) * 100svh);
+}
+.journey-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+.journey-back,
+.journey-back img,
+.journey-back canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.journey-back {
+  z-index: -1;
+}
+.journey-back img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.journey-back img[data-on] {
+  opacity: 1;
+}
+.journey-back canvas {
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.journey[data-mode="live"] .journey-back canvas {
+  opacity: 1;
+}
+/* Legibility veil for the pictures; the canvas draws its own. */
+.journey-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(14 26 28 / 0.92), rgb(14 26 28 / 0.5) 45%, transparent 68%);
+  transition: opacity 900ms ease;
+}
+.journey[data-mode="live"] .journey-back::after {
+  opacity: 0;
+}
+
+.journey-stop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-block: 5rem 3rem;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 600ms;
+}
+.journey-stop[data-state="current"] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.journey-stop[data-state="current"] .journey-text {
+  pointer-events: auto;
+}
+.journey-text {
+  max-width: 35rem;
+}
+#parada-hero .journey-text {
+  transition:
+    opacity 360ms ease,
+    transform 520ms var(--ease-out-strong);
+}
+#parada-hero[data-state="past"] .journey-text {
+  opacity: 0;
+  transform: translateY(-2.5rem);
+}
+.journey-still {
+  display: none;
+}
+
+.journey-title {
+  display: grid;
+  font-size: clamp(2.3rem, 4.4vw, 4rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--color-parchment);
+}
+/* Product and audience, above the headline that says what it does. */
+.journey-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.9rem;
+  margin-bottom: 0.7rem;
+  font-size: 1.0625rem;
+  color: var(--color-mist);
+}
+.journey-name {
+  font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-bronze-bright);
+}
+/* Here the runes are meant to be read as runes: they land, stay lit for a moment, and
+   decode from left to right. The name goes first, the headline after it. */
+.journey-name {
+  --enter: 0ms;
+  --decode: 620ms;
+}
+.journey-title {
+  --enter: 160ms;
+  --decode: 1000ms;
+}
+:is(.journey-name, .journey-title) .rune-verb-phrase[data-state="current"] .rune-verb-letter {
+  transition: transform 620ms var(--ease-out-strong) calc(var(--enter) + var(--l) * 16ms);
+}
+:is(.journey-name, .journey-title) .rune-verb-phrase[data-state="current"] .rune-verb-glyph,
+:is(.journey-name, .journey-title) .rune-verb-phrase[data-state="current"] .rune-verb-letter::after {
+  transition: opacity 200ms ease calc(var(--decode) + var(--l) * 34ms);
+}
+:is(.journey-name, .journey-title) .rune-verb-letter::after {
+  text-shadow: 0 0 0.14em rgb(47 211 192 / 0.6);
+}
+.journey-points {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 25rem;
+  margin-top: 1.1rem;
+  color: var(--color-parchment);
+}
+.journey-points li {
+  position: relative;
+  padding-left: 1.4rem;
+}
+.journey-points li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  rotate: 45deg;
+  background: var(--color-rune);
+}
+.journey-copy {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 260ms ease,
+    transform 420ms var(--ease-in-out-strong);
+}
+.journey-stop[data-state="past"] .journey-copy {
+  transform: translateY(-1.5rem);
+}
+.journey-stop[data-state="current"] .journey-copy {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 600ms ease 1150ms,
+    transform 800ms var(--ease-out-strong) 1150ms;
+}
+.journey-who .journey-copy {
+  transform: none;
+}
+.journey-stop[data-state="current"] .journey-who .journey-copy {
+  transition-delay: 800ms;
+}
+/* The three functions come in one after another. */
+.journey-points li {
+  opacity: 0;
+  transform: translateX(-1.1rem);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+.journey-stop[data-state="current"] .journey-points li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 450ms ease calc(1400ms + var(--i) * 130ms),
+    transform 650ms var(--ease-out-strong) calc(1400ms + var(--i) * 130ms);
+}
+
+/* ── The system's video, on a glass sheet in front of the scene ──
+   .journey-clip swings in and out with its stop; .journey-sheet, inside, takes
+   the drift that follows the scroll and the pointer (set in Journey.tsx). */
+.journey-clip {
+  position: absolute;
+  right: max(6.5rem, calc((100vw - 90rem) / 2));
+  bottom: 7vh;
+  width: clamp(19rem, 34vw, 46rem);
+  perspective: 1100px;
+  opacity: 0;
+  transform: translateX(5rem) scale(0.94);
+  transition:
+    opacity 260ms ease,
+    transform 420ms var(--ease-in-out-strong);
+}
+.journey-stop[data-state="past"] .journey-clip {
+  transform: translateY(-3rem) scale(0.96);
+}
+.journey-stop[data-state="current"] .journey-clip {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 600ms ease 500ms,
+    transform 1000ms var(--ease-out-strong) 500ms;
+}
+.journey-sheet {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.75rem;
+  background: rgb(10 20 22 / 0.86);
+  box-shadow:
+    0 2.5rem 5rem -1.5rem rgb(0 0 0 / 0.8),
+    0 0 3rem -0.5rem rgb(47 211 192 / 0.22);
+  will-change: transform;
+}
+.journey-sheet video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.journey-sheet-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-parchment);
+  transition: color 150ms ease;
+}
+.journey-sheet-bar svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--color-bronze-bright);
+}
+@media (hover: hover) and (pointer: fine) {
+  .journey-sheet:hover .journey-sheet-bar {
+    color: var(--color-bronze-bright);
+  }
+}
+.journey-film {
+  width: min(92vw, calc(80svh * 16 / 9));
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+.journey-film::backdrop {
+  background: rgb(6 13 14 / 0.88);
+}
+.journey-film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  background: var(--color-night-deep);
+}
+.journey-film form {
+  display: flex;
+  justify-content: flex-end;
+}
+.journey-film button {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-parchment);
+}
+
+/* Futuristic look: the sheet gets lit corners, like an instrument. */
+.journey[data-look="cyber"] .journey-sheet {
+  border-radius: 0.2rem;
+  border-color: rgb(47 211 192 / 0.35);
+  background:
+    linear-gradient(var(--color-rune) 0 0) 0 0 / 1.6rem 2px no-repeat,
+    linear-gradient(var(--color-rune) 0 0) 0 0 / 2px 1.6rem no-repeat,
+    linear-gradient(var(--color-rune) 0 0) 100% 100% / 1.6rem 2px no-repeat,
+    linear-gradient(var(--color-rune) 0 0) 100% 100% / 2px 1.6rem no-repeat,
+    rgb(10 20 22 / 0.86);
+  padding: 4px;
+}
+
+/* Stop menu on the right edge: marks, named on hover and focus. */
+.journey-rail {
+  position: absolute;
+  z-index: 2;
+  right: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* Over a full-screen picture the marks need their own ground. */
+.journey[data-variant="viaje"] .journey-rail-mark {
+  border-radius: 0.5rem;
+  background: rgb(10 20 22 / 0.72);
+}
+.journey[data-variant="viaje"] .journey-rail-name {
+  padding: 0.3rem 0.7rem;
+  border-radius: 0.5rem;
+  background: rgb(10 20 22 / 0.72);
+}
+.journey-rail button {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.5rem;
+  cursor: pointer;
+  color: var(--color-mist-dim);
+  transition: color 150ms ease;
+}
+.journey-rail-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.journey-rail-mark:empty::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  rotate: 45deg;
+  border: 1.5px solid currentColor;
+}
+.journey-rail-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 0 0.5rem var(--color-night), 0 0 0.25rem var(--color-night);
+  opacity: 0;
+  translate: 0.4rem 0;
+  transition:
+    opacity 160ms ease,
+    translate 200ms var(--ease-out-strong);
+}
+.journey-rail button[aria-current] {
+  color: var(--color-rune);
+}
+.journey-rail button:focus-visible .journey-rail-name {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .journey-rail button:hover {
+    color: var(--color-parchment);
+  }
+  .journey-rail button:hover .journey-rail-name {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .journey-rail {
+    display: none;
+  }
+  .journey-clip {
+    right: 1.5rem;
+  }
+}
+/* Side by side with the sheet, the copy keeps to its own half. */
+@media (min-aspect-ratio: 1/1) and (max-width: 1439px) {
+  .journey-stop:has(.journey-clip) .journey-text {
+    max-width: min(35rem, 47vw);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .journey-stop {
+    align-items: flex-end;
+    padding-bottom: 2.25rem;
+  }
+  /* Upright, the sheet sits right above the copy and the list gives it its room. */
+  .journey-stop .page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .journey-clip {
+    position: relative;
+    order: -1;
+    right: auto;
+    bottom: auto;
+    align-self: flex-end;
+    width: min(64vw, 30rem);
+  }
+  .journey-back::after {
+    background: linear-gradient(to top, rgb(14 26 28 / 0.95) 50%, transparent 80%);
+  }
+}
+
+/* Proposal B writes the menu out, at the left like a ship's log. */
+@media (min-width: 1024px) {
+  .journey[data-variant="columna"] .journey-rail {
+    right: auto;
+    left: 1.25rem;
+  }
+  .journey[data-variant="columna"] .journey-rail button {
+    flex-direction: row;
+    gap: 0.35rem;
+  }
+  .journey[data-variant="columna"] .journey-rail-name {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .journey[data-variant="columna"] .journey-title {
+    font-size: clamp(2rem, 3.1vw, 3.1rem);
+    max-width: 27rem;
+  }
+  .journey[data-variant="columna"] .journey-copy {
+    max-width: 24rem;
+  }
+  .journey[data-variant="columna"] .journey-text {
+    max-width: 31rem;
+    margin-left: clamp(9rem, 12vw, 11rem);
+  }
+  .journey[data-variant="columna"] .journey-stop .page {
+    max-width: none;
+  }
+}
+/* Small laptops and tablets lying down: the written menu gives its room to the copy. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .journey[data-variant="columna"] .journey-rail {
+    display: none;
+  }
+  .journey[data-variant="columna"] .journey-text {
+    max-width: 25rem;
+    margin-left: 0;
+  }
+  .journey[data-variant="columna"] .journey-copy {
+    max-width: 21rem;
+  }
+}
+
+/* The column has no veil of its own, and upright the copy sits on it. */
+@media (max-aspect-ratio: 1/1) {
+  .journey[data-variant="columna"][data-mode="live"] .journey-back::after {
+    opacity: 0.94;
+  }
+}
+
+/* Short screens (a phone lying down): everything tightens so the actions stay in view. */
+@media (max-height: 600px) and (min-aspect-ratio: 1/1) {
+  .journey-stop {
+    padding-block: 4.5rem 1rem;
+  }
+  .journey-text {
+    max-width: min(30rem, 54vw);
+  }
+  #parada-hero .rise:first-child {
+    max-width: 22ch;
+    font-size: clamp(1.5rem, 8.6vh, 2.6rem);
+  }
+  .journey-title {
+    font-size: clamp(1.6rem, 8.6vh, 3rem);
+  }
+  .journey-text p {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .journey-text a,
+  .journey-text button,
+  #parada-hero .rise:last-child {
+    margin-top: 0.75rem;
+  }
+  #parada-hero .rise:last-child button {
+    margin-top: 0;
+  }
+  .journey-rail,
+  .journey-points {
+    display: none;
+  }
+  .journey-who {
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .journey-name {
+    font-size: 1.25rem;
+  }
+  .journey-clip {
+    bottom: 1rem;
+    width: 36vw;
+  }
+}
+/* The smallest phones, lying down. */
+@media (max-height: 380px) and (min-aspect-ratio: 1/1) {
+  .journey-stop {
+    padding-block: 4.2rem 0.4rem;
+  }
+  .journey-stop:has(.journey-clip) .journey-text p {
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 640px) {
+  .journey-points {
+    display: none;
+  }
+  .journey-sheet-bar {
+    padding-inline: 0.7rem;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+}
+/* Small phones upright. */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .journey-stop .page {
+    gap: 0.9rem;
+  }
+  .journey-clip {
+    width: 52vw;
+  }
+  #parada-hero .rise:first-child {
+    font-size: 2.05rem;
+  }
+  .journey-text p {
+    margin-top: 0.9rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .journey-stop:has(.journey-clip) .journey-title {
+    font-size: 1.95rem;
+  }
+  .journey-stop:has(.journey-clip) .journey-text p {
+    margin-top: 0.6rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .journey-stop:has(.journey-clip) .journey-text .journey-who p {
+    margin-top: 0;
+  }
+  .journey-stop:has(.journey-clip) .journey-text a {
+    margin-top: 1rem;
+  }
+}
+
+/* Reduced motion: no pinned stage, no canvas; every stop is its own still. */
+@media (prefers-reduced-motion: reduce) {
+  .journey,
+  .journey-stage {
+    position: relative;
+    height: auto;
+  }
+  .journey-back,
+  .journey-rail {
+    display: none;
+  }
+  .journey-stop {
+    position: relative;
+    min-height: 100svh;
+    visibility: visible;
+    isolation: isolate;
+  }
+  .journey-stop .journey-text,
+  .journey-stop .journey-clip {
+    pointer-events: auto;
+  }
+  .journey-stop .journey-copy,
+  .journey-stop .journey-points li,
+  .journey-stop .journey-clip,
+  #parada-hero .journey-text {
+    opacity: 1;
+    transform: none;
+  }
+  .journey-still {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.45;
+  }
+}

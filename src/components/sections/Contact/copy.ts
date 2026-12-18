@@ -68,7 +68,7 @@ export const CONTACT_COPY: Bilingual<ContactCopy> = {
     placeholderMessage: "Qué vende tu negocio, cuántas sedes o personas tiene y qué quieres resolver.",
     systemsGroup: "Sistemas",
     systems: {
-      valhalla: "Valhalla ERP: restaurantes y bares",
+      valhalla: "Valhalla ERP: restaurantes, bodegones, almacenes y tiendas",
       bifrost: "Bifrost ERP: clubes privados",
       heimdall: "Heimdall: verificación de pago móvil",
       thor: "Thor: autopago con pago móvil",
@@ -132,7 +132,7 @@ export const CONTACT_COPY: Bilingual<ContactCopy> = {
     placeholderMessage: "What your business sells, how many locations or people it has, and what you want to solve.",
     systemsGroup: "Systems",
     systems: {
-      valhalla: "Valhalla ERP: restaurants and bars",
+      valhalla: "Valhalla ERP: restaurants, convenience stores, warehouses and shops",
       bifrost: "Bifrost ERP: private clubs",
       heimdall: "Heimdall: mobile payment verification",
       thor: "Thor: mobile-payment self-checkout",

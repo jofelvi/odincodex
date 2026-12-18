@@ -13,7 +13,7 @@ export const systems: SystemEntry[] = [
     stage: "live",
     copy: {
       es: {
-        sector: "Restaurantes, bares y clubes",
+        sector: "Restaurantes, bodegones, almacenes y tiendas",
         summary:
           "Punto de venta y gestión que une caja bimoneda, mesas, cocina, inventario y nómina en un solo sistema con tu marca.",
         highlights: [
@@ -172,7 +172,7 @@ export const systems: SystemEntry[] = [
         proof: "En producción en Arena Restobar.",
       },
       en: {
-        sector: "Restaurants, bars and clubs",
+        sector: "Restaurants, convenience stores, warehouses and shops",
         summary:
           "Point of sale and management that brings dual-currency checkout, tables, kitchen, inventory and payroll into one system under your brand.",
         highlights: [

@@ -27,7 +27,7 @@ const COPY: Bilingual<{
     links: [
       { id: SECTION_IDS.whiteLabel, label: "Marca blanca" },
       { id: SECTION_IDS.studio, label: "Quiénes somos" },
-      { id: SECTION_IDS.stack, label: "Stack" },
+      { id: SECTION_IDS.stack, label: "Tecnología" },
       { id: SECTION_IDS.services, label: "Software a medida" },
       { id: SECTION_IDS.contact, label: "Solicitar demo" },
     ],
@@ -45,7 +45,7 @@ const COPY: Bilingual<{
     links: [
       { id: SECTION_IDS.whiteLabel, label: "White label" },
       { id: SECTION_IDS.studio, label: "Who we are" },
-      { id: SECTION_IDS.stack, label: "Stack" },
+      { id: SECTION_IDS.stack, label: "Technology" },
       { id: SECTION_IDS.services, label: "Custom software" },
       { id: SECTION_IDS.contact, label: "Request a demo" },
     ],

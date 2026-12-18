@@ -190,11 +190,10 @@ h2[tabindex="-1"]:focus {
 
 
 /* ── Scroll-linked motion (CSS scroll-driven animations) ──────────
-   Three restrained moments, all tied to the scroll position itself, so they
+   Two restrained moments, all tied to the scroll position itself, so they
    are interruptible and reversible by nature and run off the main thread:
    1. .scroll-progress: reading-progress hairline under the header.
-   2. .hero-depth: the hero content lifts and recedes as it leaves the view.
-   3. .scroll-rise: dense data (studio figures, stack categories) settles in.
+   2. .scroll-rise: dense data (studio figures, stack categories) settles in.
    Browsers without scroll timelines, and reduced motion, get the static page. */
 /* Without scroll timelines (or with reduced motion) the hairline stays hidden. */
 .scroll-progress {
@@ -206,20 +205,6 @@ h2[tabindex="-1"]:focus {
     .scroll-progress {
       animation: progress-grow linear both;
       animation-timeline: scroll(root block);
-    }
-
-    /* The hero section clips its canvas (overflow: hidden makes it a scroll
-       container), so a view() timeline would bind to it and never move: drive
-       this from the page scroll across the first viewport instead.
-       Only where the whole hero fits one viewport (side-by-side layout): on
-       phones and short screens the suite list sits below the fold and would be
-       dimmed while it is being read. */
-    @media (min-width: 1024px) and (min-height: 760px) {
-      .hero-depth {
-        animation: hero-recede linear both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 85vh;
-      }
     }
 
     .scroll-rise {
@@ -236,13 +221,6 @@ h2[tabindex="-1"]:focus {
   }
   to {
     transform: scaleX(1);
-  }
-}
-
-@keyframes hero-recede {
-  to {
-    opacity: 0.2;
-    transform: translateY(-56px) scale(0.985);
   }
 }
 
@@ -339,4 +317,130 @@ html[data-intro="on"] .rise {
     linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
     linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
   mask-composite: intersect;
+}
+
+/* ── Hero closing words (src/components/sections/Hero/RuneVerb.tsx) ──
+   Every phrase sits in the same grid cell, so the block keeps the size of the
+   longest one and nothing below moves. Each word is a mask; its letters rise
+   through it as runes (rune token, faint glow) and turn into the Latin letter
+   once they land. Swaps are transitions keyed on data-state so they retarget;
+   letters leave upward on the in-out curve, faster than they came in, and the
+   new phrase starts 180ms later so the two never cross in the same slot.
+   The mask opens downward only, for descenders under the tight leading; its top
+   is the line's own top, so leaving letters vanish before reaching the line
+   above. 150% is enough travel to clear it. */
+.rune-verb {
+  display: grid;
+}
+.rune-verb-phrase {
+  grid-area: 1 / 1;
+}
+.rune-verb-word {
+  display: inline-block;
+  vertical-align: top;
+  overflow: clip;
+  padding-block: 0 0.22em;
+  margin-block: 0 -0.22em;
+  white-space: nowrap;
+}
+.rune-verb-letter {
+  position: relative;
+  display: inline-block;
+  transform: translateY(150%);
+}
+.rune-verb-glyph {
+  opacity: 0;
+}
+.rune-verb-letter::after {
+  content: attr(data-rune);
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-family: var(--font-runic), "Segoe UI Historic", "Noto Sans Runic", serif;
+  font-weight: 400;
+  color: var(--color-rune);
+  text-shadow: 0 0 0.18em rgb(47 211 192 / 0.4);
+}
+
+.rune-verb-phrase[data-state="current"] .rune-verb-letter {
+  transform: none;
+  transition: transform 800ms var(--ease-out-strong) calc(180ms + var(--l) * 40ms);
+}
+.rune-verb-phrase[data-state="current"] .rune-verb-glyph,
+.rune-verb-phrase[data-state="current"] .rune-verb-letter::after {
+  transition: opacity 220ms ease calc(600ms + var(--l) * 40ms);
+}
+.rune-verb-phrase[data-state="current"] .rune-verb-glyph,
+.rune-verb-phrase[data-state="past"] .rune-verb-glyph {
+  opacity: 1;
+}
+.rune-verb-phrase[data-state="current"] .rune-verb-letter::after,
+.rune-verb-phrase[data-state="past"] .rune-verb-letter::after {
+  opacity: 0;
+}
+.rune-verb-phrase[data-state="past"] .rune-verb-letter {
+  transform: translateY(-150%);
+  transition: transform 450ms var(--ease-in-out-strong) calc(var(--l) * 22ms);
+}
+
+/* First phrase: shipped in the server HTML as keyframes, after the h1 rise, so
+   it plays without waiting for hydration. Paused while the first-visit intro is up. */
+@keyframes rune-verb-rise {
+  from {
+    transform: translateY(150%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes rune-verb-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rune-verb-hide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.rune-verb[data-intro] .rune-verb-phrase[data-state="current"] .rune-verb-letter {
+  animation: rune-verb-rise 800ms var(--ease-out-strong) both;
+  animation-delay: calc(150ms + var(--l) * 40ms);
+}
+.rune-verb[data-intro] .rune-verb-phrase[data-state="current"] .rune-verb-glyph {
+  animation: rune-verb-show 220ms ease both;
+  animation-delay: calc(570ms + var(--l) * 40ms);
+}
+.rune-verb[data-intro] .rune-verb-phrase[data-state="current"] .rune-verb-letter::after {
+  animation: rune-verb-hide 220ms ease both;
+  animation-delay: calc(570ms + var(--l) * 40ms);
+}
+html[data-intro="on"] .rune-verb * {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: no cycling, no travel, no runes; the final sentence as text. */
+@media (prefers-reduced-motion: reduce) {
+  .rune-verb-phrase:not([data-last]) {
+    visibility: hidden;
+  }
+  .rune-verb .rune-verb-letter,
+  .rune-verb .rune-verb-glyph,
+  .rune-verb .rune-verb-letter::after {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  .rune-verb .rune-verb-glyph {
+    opacity: 1;
+  }
+  .rune-verb .rune-verb-letter::after {
+    display: none;
+  }
 }

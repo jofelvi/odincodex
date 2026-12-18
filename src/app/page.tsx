@@ -1,4 +1,4 @@
-import Hero from "@/components/sections/Hero/Hero";
+import Journey from "@/components/sections/Journey/Journey";
 import Systems from "@/components/sections/Systems/Systems";
 import Film from "@/components/sections/Film/Film";
 import { videoSources } from "@/lib/videos";
@@ -17,6 +17,7 @@ import {
   systemsItemListLd,
   websiteLd,
 } from "@/lib/seo";
+import "./journey.css";
 
 export default function Home() {
   // The presentation film joins the page only when its file was uploaded before the build.
@@ -28,7 +29,7 @@ export default function Home() {
       />
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Hero />
+        <Journey look="cyber" />
         {film.short && <Film sources={film} />}
         <Systems />
         <WhiteLabel />

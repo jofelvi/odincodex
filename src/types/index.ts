@@ -51,7 +51,3 @@ export interface FaqItem {
   a: string;
 }
 
-export interface StackGroup {
-  category: Record<Locale, string>;
-  items: string[];
-}
